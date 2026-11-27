@@ -283,7 +283,7 @@ export const ALL_MODULES: ModuleDefinition[] = [
     id: "automation",
     name: "Global Automation",
     category: "CUSTOMIZATIONS",
-    description: "System-wide automated rules for patient status transitions, appointment reminders, and SLA escalations.",
+    description: "Visual flow-based rule engine connecting lifecycle triggers to Logic, CRM Entity, Task, Billing, Template Messaging, Assignment, and Webhook nodes.",
     availableIn: { client: true, admin: false, companion: false, "ai-receptionist": false },
   },
   {
