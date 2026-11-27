@@ -8,7 +8,7 @@ const CONTENT = path.join(ROOT, "content");
 const OUT = path.join(CONTENT, "reference", "build-status.md");
 const PRODUCT_ORDER = ["client", "admin", "companion", "ai-receptionist"];
 const PRODUCT_LABEL = { client: "Client", admin: "Admin", companion: "Companion", "ai-receptionist": "AI Receptionist" };
-const TODAY = "2026-11-14";
+const TODAY = "2026-11-27";
 
 function walk(dir, out = []) {
   if (!fs.existsSync(dir)) return out;

@@ -6,7 +6,7 @@ route: "/patient/tasks and /patient/tasks/:taskId"
 status: "In Review"
 build_status: "Partly simulated"
 created_date: "2026-11-12"
-last_updated: "2026-11-14"
+last_updated: "2026-11-27"
 ---
 
 | Product | COMPANION |
@@ -15,7 +15,7 @@ last_updated: "2026-11-14"
 | Status | In Review |
 | Build status | Partly simulated |
 | Created | 2026-11-12 |
-| Last updated | 2026-11-14 |
+| Last updated | 2026-11-27 |
 
 ## At a glance
 
@@ -43,7 +43,7 @@ last_updated: "2026-11-14"
 | Companion (Chat) | Task Assigned message | **Share** then **Client Portal** posts a plain text message "Task Assigned" with title, stage, deadline and a link. It is text, not a card. | [View Companion Chat](/companion/chat/chat) |
 | Companion (Today) | Recent tasks | Today shows the three most recent tasks with the same visibility rules. | [View Today](/companion/today) |
 | Admin | Corporate task firewall | Admin tasks are left out of the list and a direct link shows **Task Not Available**. Sharing an Admin task to the Client Portal can still put it in a chat. | [View Admin Tasks](/admin/tasks) |
-| Client (Workflows) | Tasks from automation | Not connected. No automation or form creates a patient task, and the refill-to-task idea in Pharmacy is not built. | [View Pharmacy](/companion/pharmacy) |
+| Client (Workflows) | Tasks from automation | Not connected at runtime. Automation Flow Builder offers a **Create Task** step (supporting Contacts and `Inherit Assignee Type: Contact`) and `tasksStore.ts` emits `task.created`/`task.updated`, while `ruleEngine.ts` does not execute `create_task` yet; the refill-to-task idea in Pharmacy is not built. | [View Pharmacy](/companion/pharmacy) |
 
 ## 1. Module Summary
 
@@ -245,7 +245,7 @@ The earlier PRD promises "zero leaked task content" and "cross-patient isolation
 | Patient portal ↔ Appointments / Invoices | Staff creates a task for a client contact | Reaches the list by id or name contains. Portal tasks with no named patient show for everyone. |
 | | Patient completes a task | Auto-completes the task and raises a notice in the shared bell. |
 | | Staff shares a task to the Client Portal | A plain text message with a link, not a card. |
-| Web form → Client → Process → Task | Task for staff | Not connected. No automation creates a task. |
+| Web form → Client → Process → Task | Task for staff | Not connected at runtime. Automation Flow Builder offers a **Create Task** step and `tasksStore.ts` emits `task.created`/`task.updated`, while `ruleEngine.ts` does not create tasks yet. |
 
 Full journey: see Journeys page.
 
@@ -260,6 +260,7 @@ Full journey: see Journeys page.
 
 | Date | Change |
 | :--- | :--- |
+| 2026-11-27 | Clarified that Automation Flow Builder offers a `Create Task` node (supporting Contacts / `Inherit Assignee Type: Contact`) and `tasksStore.ts` emits `task.created`/`task.updated`, while `ruleEngine.ts` does not execute `create_task` at runtime yet. |
 | 2026-11-14 | Updated to the task UI changed on 2026-11-13 and 2026-11-14 (the contact picker now takes several contacts or a whole category). |
 | 2026-11-14 | Rewritten to describe the prototype as built. Added status marks, roles, metrics, journeys and decisions. |
 | 2026-11-12 | First version. |

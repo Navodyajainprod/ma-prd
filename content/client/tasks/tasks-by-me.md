@@ -7,7 +7,7 @@ route: "/tasks (Tasks by me tab)"
 status: "In Review"
 build_status: "Partly simulated"
 created_date: "2026-11-12"
-last_updated: "2026-11-14"
+last_updated: "2026-11-27"
 ---
 
 | Product | CLIENT |
@@ -16,7 +16,7 @@ last_updated: "2026-11-14"
 | Status | In Review |
 | Build status | Partly simulated |
 | Created | 2026-11-12 |
-| Last updated | 2026-11-14 |
+| Last updated | 2026-11-27 |
 
 ## At a glance
 
@@ -43,7 +43,7 @@ last_updated: "2026-11-14"
 | Companion | Patient task list | A task created for a **Client Contact** is saved with portal scope and appears in that patient's task list. The patient's check-offs flow back to this tab. The contact list is a static catalog, not the live Clients. | [View Companion Tasks](/companion/tasks) |
 | Client (Chats) | Share to Client Portal | **Share** then **Client Portal** posts a plain text message "Task Assigned" with title, stage, deadline and the link `/patient/tasks` into the patient's Companion chat, and raises a bell notice. It is text, not a card. | [View Companion Chat](/client/chat/companion) |
 | Client (My Tasks) | Incoming work | A task whose assignee matches the signed-in name shows in My Tasks. Everything else, including other staff's and patients' tasks, shows here. | [View My Tasks](/client/tasks/my-tasks) |
-| Client (Workflows) | Task workflows and automation | Task pipelines and stages come from Workflows, where **Add Task Workflow** now adds several task workflows. Staff come from the live team list. No automation or workflow step creates tasks. | [View Workflows](/client/workflows) |
+| Client (Workflows) | Task workflows and automation | Task pipelines and stages come from Workflows, where **Add Task Workflow** now adds several task workflows. Staff come from the live team list. `tasksStore.ts` emits `task.created` and `task.updated` triggers for Automation, and the Flow Builder offers a **Create Task** step (`Mark as Important`, inherited or chosen assignees, Studio Deliverables), though `ruleEngine.ts` does not execute `create_task` at runtime yet. | [View Workflows](/client/workflows) |
 | Client (Team settings) | Staff list | The Team Member picker reads the team list. | [View Team](/client/settings/team) |
 | Admin | Admin tasks | Tasks created here never appear in `/admin/tasks`. Admin tasks never appear here. | [View Admin Tasks](/admin/tasks) |
 
@@ -116,7 +116,7 @@ Priya reviews what she handed out.
 ### F-2: Create and edit a task (Configure and Task Studio)
 
 #### 1. What it does
-**New Task** opens a drawer titled **Create Task** (**Edit Task** with the code when editing) with two steps. **Configure** asks for a title, a description, **Task Responsible** (**Team Members** or **Contacts**, several people allowed), a **Workflow Pipeline** and then **Task Parameters & Schedule**: three collapsed rows for **Schedule & Priority** (deadline, Important, Skip Off Days), repeat and **Observers**. **Task Studio** builds the deliverables one by one and has a **Task Preview**. Priya presses **Next: Task Studio** and the drawer checks the title and workflow. She saves and the task takes the workflow's first stage and a `TSK-` code.
+**New Task** opens a drawer titled **Create Task** (**Edit Task** with the code when editing) with two steps. **Configure** asks for a title, a description, **Task Responsible** (**Team Members** or **Contacts**, several people allowed), a **Workflow Pipeline** and then **Task Parameters & Schedule**: a **Mark as Important** toggle card (with a star icon, replacing `Mark Required`), followed by three collapsed rows for **Schedule & Priority** (deadline), repeat and **Observers**. **Task Studio** builds the deliverables one by one and has a **Task Preview**. Priya presses **Next: Task Studio** and the drawer checks the title and workflow. She saves and the task takes the workflow's first stage and a `TSK-` code.
 
 #### 2. What it includes
 | Item | Type | What it does (as built) | Status | Notes |
@@ -125,13 +125,13 @@ Priya reviews what she handed out.
 | F-2.2: Responsible type | Switch | **Team Members** offers a **Role** filter (All Roles or a staff title) and a searchable multi-select **Select Members** over the live team list. **Contacts** offers a **Category** filter (All Categories, Client, Lead, Supplier, Vendor) and a searchable multi-select **Select Contacts**. Each picker has Select all and Clear and shows chips for the people chosen | ◐ Simulated | Contacts read a static client catalog, so new clients cannot be picked (G5-E-22) |
 | F-2.3: Responsible person | Rule | Not required. A new drawer starts with the first team member (or first contact) ticked. With a Role or Category chosen and nobody ticked, a banner says everyone in that role or category is assigned, and each of them is saved as responsible. With nothing chosen at All Roles, the first team member is saved. The "Assigned Staff" placeholder appears only when the team list is empty | ◐ Simulated | The default person is picked silently (G5-E-21, changed: the placeholder is almost never used now) |
 | F-2.4: Deadline | Date and time | **Deadline Date** and **Target Time** sit in the **Schedule & Priority** row, collapsed at first with a summary chip. They default to tomorrow 17:00 | ● Works | |
-| F-2.5: Important and Observers | Toggle, picker | **Mark as Important** sits in the Schedule & Priority row. **Observers** has an **Observer Target** switch (Team Members or Contacts), a Role or Contact Category filter and a searchable multi-select. With a role or category chosen and nobody ticked, everyone in it observes. The row shows a count | ● Works | Observers are saved as people, not as a role |
+| F-2.5: Important and Observers | Toggle, picker | **Mark as Important** is a toggle card under **Task Parameters & Schedule** (star icon, `"Flags this task with high urgency priority"`, replacing `Mark Required`). **Observers** has an **Observer Target** switch (Team Members or Contacts), a Role or Contact Category filter and a searchable multi-select. With a role or category chosen and nobody ticked, everyone in it observes. The row shows a count | ● Works | Observers are saved as people, not as a role |
 | F-2.6: Repeat settings | Fields | **Enable Recurrence** with **Every** N days, weeks, months or years and **End Recurrence** never, after N or on a date. The skip setting is the shared Skip Off Days toggle (F-2.12) | ◐ Simulated | Stored on the task. Nothing ever creates the next task (G5-B-14, G5-Q-13). Decision needed: D-109 |
 | F-2.7: Task Studio | Builder | A new task starts with two sample items to edit. **Add Deliverable** adds more. Each item has a title, description, Important star, move up, move down, delete and an optional resource: File up to 1MB, Image or Video by upload or URL, External URL or Custom HTML | ● Works | Save requires at least one item, a title on every item and http or https URLs. The last item cannot be deleted |
 | F-2.8: Task Preview | Tab | **Builder** and **Task Preview** switch inside the step. The preview shows the code, workflow and stage chips, the title, deadline, repeat, responsible people, observers and the deliverable cards with test check-offs | ● Works | |
 | F-2.9: Task code | Rule | `TSK-` plus the task count plus 101 | ◐ Simulated | After a delete the next task reuses a code (G5-E-23) |
 | F-2.10: Edit | Action | Saves every field again | ◐ Simulated | Clears every person's deliverable completion, including patients' (G5-E-20). Decision needed: D-108 |
-| F-2.11: Create on a schedule or from automation | Hand-off | Recurring tasks and tasks created by a workflow or form | ○ Not built | No scheduler and no automation action exist (G5-Q-13, G5-Q-18). Decision needed: D-110 |
+| F-2.11: Create on a schedule or from automation | Hand-off | Recurring tasks and tasks created by a workflow or form | ○ Not built | `Create Task` node UI and `task.created`/`task.updated` triggers exist in Automation, but no scheduler or `create_task` runner executes in `ruleEngine.ts` (G5-Q-13, G5-Q-18). Decision needed: D-110 |
 | F-2.12: Skip Off Days | Fields | A toggle with **Weekly Rest Days** (any of Mon to Sun, Sat and Sun by default) and **Add Custom Off Days & Holidays** (a date and an optional label). It is saved on the task with the repeat settings and a start and due date | ◐ Simulated | Stored only. Nothing reschedules around the days (G5-B-14) |
 
 #### 3. Worked example
@@ -268,7 +268,7 @@ The earlier PRD says "creators and authorised admins" may delete and implies the
 
 | Journey | Step | What happens as built |
 | :--- | :--- | :--- |
-| Web form → Client → Process → **Task** | Submit leads to a task for staff | Not connected. Tasks are made only by hand here. The client picker is a static list, so a form-created client cannot be chosen. |
+| Web form → Client → Process → **Task** | Submit leads to a task for staff | Not connected at runtime. Automation Flow Builder offers a **Create Task** node and `tasksStore.ts` emits `task.created` / `task.updated` events, but `ruleEngine.ts` does not execute `create_task` yet. Tasks are made by hand here. |
 | Patient portal ↔ Appointments / Invoices | Staff creates a task for a client contact | Reaches the portal list. Matched by id or name containing. Portal tasks with no named patient show for every patient. |
 | | Patient completes a task | Auto-completes and notifies the shared bell. |
 | | Staff shares a task to the Client Portal | A plain text message in the patient's chat. The default recipient is CL-001 when the assignee is not a contact. |
@@ -291,6 +291,7 @@ Full journey: see Journeys page.
 
 | Date | Change |
 | :--- | :--- |
+| 2026-11-27 | Replaced `Mark Required` (`isRequired`) with **Mark as Important** (`isImportant`) under **Task Parameters & Schedule**, and noted `tasksStore.ts` emitting `task.created`/`task.updated` events and the Automation `Create Task` parameter node (no `ruleEngine.ts` runner yet). |
 | 2026-11-14 | Updated to the task UI changed on 2026-11-13 and 2026-11-14 (single-workflow filter, multi-person pickers, Skip Off Days, Task Parameters & Schedule rows). |
 | 2026-11-14 | Rewritten to describe the prototype as built. Added status marks, roles, metrics, journeys and decisions. |
 | 2026-11-12 | First version. |

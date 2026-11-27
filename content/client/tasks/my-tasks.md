@@ -7,7 +7,7 @@ route: "/tasks (My Tasks tab) and /tasks/:taskId"
 status: "In Review"
 build_status: "Partly simulated"
 created_date: "2026-11-12"
-last_updated: "2026-11-14"
+last_updated: "2026-11-27"
 ---
 
 | Product | CLIENT |
@@ -16,7 +16,7 @@ last_updated: "2026-11-14"
 | Status | In Review |
 | Build status | Partly simulated |
 | Created | 2026-11-12 |
-| Last updated | 2026-11-14 |
+| Last updated | 2026-11-27 |
 
 ## At a glance
 
@@ -43,7 +43,7 @@ last_updated: "2026-11-14"
 | Admin | Role-targeted corporate tasks | Not connected. Admin tasks aimed at a clinic role never reach this tab, because the Tasks page hides every Admin-scope task from clinic users. | [View Admin Tasks](/admin/tasks) |
 | Client (Tasks by me) | Delegated tasks | Tasks the user hands to others sit in Tasks by me. The same task record is edited there and checked off here. | [View Tasks by me](/client/tasks/tasks-by-me) |
 | Companion | Patient task checklist | A patient checks off a task in the portal and this tab's checklist and status read the same record. A task assigned to a patient does not appear here. | [View Companion Tasks](/companion/tasks) |
-| Client (Workflows) | Task workflows and automation | Task stages come from a workflow of type task. No automation or workflow step creates a task for this tab. | [View Workflows](/client/workflows) |
+| Client (Workflows) | Task workflows and automation | Task stages come from a workflow of type task. `tasksStore.ts` emits `task.created` and `task.updated` events to Automation and Flow Builder offers a `Create Task` step, though `ruleEngine.ts` does not yet execute `create_task` to generate tasks for this tab. | [View Workflows](/client/workflows) |
 | Client (Team settings) | Who counts as me | The tab does not read the team profile. "Assigned to me" is a text match on the signed-in name plus fixed rules. | [View Team](/client/settings/team) |
 
 ## 1. Module Summary
@@ -248,7 +248,7 @@ The earlier PRD names the Attending Physician, nurse and Practice Supervisor and
 
 | Journey | Step | What happens as built |
 | :--- | :--- | :--- |
-| Web form → Client → Process → **Task** | Submit leads to a task for staff | Not connected. No form, automation or process action creates a task. Tasks are made by hand in Tasks by me. |
+| Web form → Client → Process → **Task** | Submit leads to a task for staff | Not connected at runtime. Automation Flow Builder offers a **Create Task** node and `tasksStore.ts` emits `task.created` / `task.updated` events, but `ruleEngine.ts` does not execute `create_task` yet. Tasks are made by hand in Tasks by me. |
 | Patient portal ↔ Appointments / Invoices | Patient completes a task | The patient's check-offs update the same task record that this tab reads. |
 
 Full journey: see Journeys page.
@@ -268,5 +268,6 @@ Full journey: see Journeys page.
 
 | Date | Change |
 | :--- | :--- |
+| 2026-11-27 | Noted `tasksStore.ts` emitting `task.created`/`task.updated` events and the Automation `Create Task` parameter node (no `ruleEngine.ts` runner yet). |
 | 2026-11-14 | Rewritten to describe the prototype as built. Added status marks, roles, metrics, journeys and decisions. |
 | 2026-11-12 | First version. |

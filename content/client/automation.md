@@ -21,7 +21,7 @@ last_updated: "2026-11-27"
 
 | | |
 | :--- | :--- |
-| **What it is** | Visual event-driven rule engine and Flow Builder (`FlowBuilderTab.tsx` inside `AddAutomationDrawer.tsx`, `StepDetailDrawer.tsx`, `StepParametersFields.tsx`, and `ruleEngine.ts`) connecting Process, Client, Appointment, Invoice, and Call lifecycle triggers to Logic, CRM Entity, Task, Billing, Template Messaging, Assignment, and Webhook nodes. |
+| **What it is** | Visual event-driven rule engine and Flow Builder (`FlowBuilderTab.tsx` inside `AddAutomationDrawer.tsx`, `StepDetailDrawer.tsx`, `StepParametersFields.tsx`, and `ruleEngine.ts`) connecting Process, Client, Appointment, Invoice, Call, and Task lifecycle triggers to Logic, CRM Entity, Task, Billing, Template Messaging, Assignment, and Webhook nodes. |
 | **Who uses it** | Practice Admin (monitors rules, KPI capsules, and health) and Care Coordinator (authors and maintains multi-step flows). Stage automations created on **Workflows** share the same rule store. |
 | **Where you start it** | The route `/automation` (under `CUSTOMIZATIONS`) or a deep link; there is no sidebar link yet (`D-08`). Stage automations authored in **Workflows** also appear here. |
 | **Where the result goes** | Updates stages (`Processes`, `Appointment`, `Invoice`), creates Contacts, Appointments, Processes, Duplicated Processes, Tasks (with Studio Deliverables), idempotent Invoices, token-merged Documents, field mutations, staff assignments, template dispatches, and webhook payloads, with `StageMove` and activity audit entries. |
@@ -40,7 +40,7 @@ last_updated: "2026-11-27"
 | Related product | Feature / change | How it shows up in this product | Link |
 | :--- | :--- | :--- | :--- |
 | Client (Workflows) | Workflow Designer & Stage Entry | Shares the unified Visual Flow Builder (`FlowBuilderTab`), step parameter drawer (`StepDetailDrawer`), and stage movement timeline across entity workflows and Global Automations. | [View Workflows](/client/workflows) |
-| Client (Tasks) | Tasks Queue & Deliverables (`Tasks by me` / `My Tasks`) | **Create Task** (`create_task`) automation nodes mirror `TaskQuickCreateDrawer` settings including `Mark Required`, Task Responsible / Observer inheritance & Round Robin, relative schedule, recurrence, and reorderable multimedia Studio Deliverables. | [View Tasks](/client/tasks/tasks-by-me) |
+| Client (Tasks) | Tasks Queue & Deliverables (`Tasks by me` / `My Tasks`) | `tasksStore.ts` emits `task.created` and `task.updated` events to `eventBus` for **Task** triggers; **Create Task** (`create_task`) mirrors `TaskQuickCreateDrawer` settings including `Mark as Important`, `Inherit from Previous Node` (`Team Member` / `Contact`) / `Choose Responsible`, `Choose Observers` / `Inherit from Previous Node`, relative schedule, recurrence, and reorderable multimedia Studio Deliverables. | [View Tasks](/client/tasks/tasks-by-me) |
 | Client (Chats) | Multi-Channel Templates & Integrations | **Send WhatsApp**, **Send SMS**, and **Send Email** nodes draw connected accounts and approved message templates directly from `Settings > Integrations` and `Chats > Template Builder`. | [View WhatsApp](/client/chat/whatsapp) |
 | Client (Invoices) | Billing Invoices & Appointments | Lifecycle events (`appointment.created/updated`, `invoice.created/updated`) fire Global Automation rules; **Generate Invoice**, **Generate Document**, **Create Appointment**, **Send Payment**, and **Send Invoice** update billing and calendar state idempotently. | [View Invoices](/client/invoices) |
 | Client (Appointments) | Events and stage moves | `appointment.created` / `appointment.updated` triggers and **Create Appointment** / **Update to stage** nodes read and update appointment records and stages. | [View Appointments](/client/appointments/list) |
@@ -55,14 +55,14 @@ Practice Admin opens `/automation` and sees four clickable KPI capsules (`TOTAL 
 
 ### What is real and what is not
 
-- **Real in the prototype:** the `/automation` registry with 4 clickable KPI capsules, search and filter presets, inline status toggle, delete with confirmation, scoped product rules, crystal-card Flow Builder (`FlowBuilderTab.tsx`) with locked trigger sidebar (`← Change Trigger`), double-click `StepDetailDrawer` (`onlyParameters`), Condition port-dot branching (`Case N` + `Else` without `empty-branch` boxes), Undo/Redo/Zoom/Fit/Hand Tool/`Tidy Up`, inline `[+]` edge insertion, cycle checking (`isStepAncestor`), all 5 trigger groups (`.created` / `.updated` + filters), `Create Contact` (replacing `Create Client`), `Duplicate Process`, `Create Task` (full parity with `TaskQuickCreateDrawer`), `Generate Invoice` (idempotent), `Generate Document` (entity-scoped), `Send Payment` / `Send Invoice`, Template-Only `Send WhatsApp` / `Send SMS` / `Send Email`, `Field Update`, `Assign Responsible` (`MultiSelectDropdown` + `Round Robin` / `Random`), `Webhook` with URL preview, `Update to stage` (`End current process before moving`), and `ruleEngine.ts` idempotency (`${recordId}:${rule.id}:${event.id}`), loop guard (`MAX_CHAIN_DEPTH = 10`), and entity target validation.
-- **Simulated:** `Runs this week` capsule semantics (`D-99`), browser-simulated `Wait / Delay` timers and `Parallel Branches` concurrency (`D-110`), and check-in rule persistence on reload (`D-113`).
+- **Real in the prototype:** the `/automation` registry with 4 clickable KPI capsules, search and filter presets, inline status toggle, delete with confirmation, scoped product rules, crystal-card Flow Builder (`FlowBuilderTab.tsx`) with locked trigger sidebar (`← Change Trigger`), double-click `StepDetailDrawer` (`onlyParameters`), Condition port-dot branching (`Case N` + `Else` without `empty-branch` boxes), Undo/Redo/Zoom/Fit/Hand Tool/`Tidy Up`, inline `[+]` edge insertion, cycle checking (`isStepAncestor`), all 6 trigger groups (`Process`, `Client`, `Appointment`, `Invoice`, `Call`, and `Task` `.created` / `.updated` + filters), `Create Contact` (replacing `Create Client`), `Duplicate Process`, `Create Task` (mirrored parameter drawer with `Inherit Assignee Type`, `Choose Responsible`, `Mark as Important`, `Choose Observers`, and Studio Deliverables), `Generate Invoice` (idempotent), `Generate Document` (entity-scoped), `Send Payment` / `Send Invoice`, Template-Only `Send WhatsApp` / `Send SMS` / `Send Email`, `Field Update`, `Assign Responsible` (`MultiSelectDropdown` + `Round Robin` / `Random`), `Webhook` with URL preview, `Update to stage` (`End current process before moving`), and `ruleEngine.ts` idempotency (`${recordId}:${rule.id}:${event.id}`), loop guard (`MAX_CHAIN_DEPTH = 10`), and entity target validation.
+- **Simulated:** `Runs this week` capsule semantics (`D-99`), browser-simulated `Wait / Delay` timers and `Parallel Branches` concurrency (`D-110`), check-in rule persistence on reload (`D-113`), and unimplemented action runners in `ruleEngine.ts` such as `Create Task` (`D-110`).
 - **Not built:** a dedicated sidebar item under `CUSTOMIZATIONS` (`D-08`), a rule execution audit log drawer with per-run count/success rate columns (`D-99`), role-based access gating on `/automation` (`D-17`), and Draft rule save toggle (`D-113`).
 
 ### Journey position
 
 ```
-Event (Process / Client / Appointment / Invoice / Call) ─▶ ruleEngine.ts (Idempotency & Loop Guard) ─▶ Trigger Filters ─▶ Condition / Branching ─▶ CRM / Billing / Template / Assignment / Webhook Nodes ─▶ StageMove Audit & Cascade
+Event (Process / Client / Appointment / Invoice / Call / Task) ─▶ ruleEngine.ts (Idempotency & Loop Guard) ─▶ Trigger Filters ─▶ Condition / Branching ─▶ CRM / Billing / Template / Assignment / Webhook Nodes ─▶ StageMove Audit & Cascade
 ```
 
 ## 2. Feature Requests
@@ -110,7 +110,7 @@ Manages all organization-scoped automation rules from `/automation` with real-ti
 Standardizes how automations are authored inside `AddAutomationDrawer.tsx` (`88vw` slide-over drawer) and `FlowBuilderTab.tsx`:
 - **Clean Crystal Glossy Node Cards (`248×92`):** White bordered cards with specular top highlight, circular gradient `CrystalOrbIcon`, bold node title (plus `COND` pill when step conditions are active), delete button (`Trash2`) on non-start nodes, and a single concise **dynamic context subtitle pill** with colored status dot. Legacy `TRIGGER` / `ACTION` badge pills and uppercase raw step-key subtexts (such as `CREATE_PROCESS`) are removed.
 - **Two-Stage Sidebar Flow & Trigger Lock Behavior:**
-  - New rules open on **Select Trigger** (grouped trigger categories: `Process`, `Client`, `Appointment`, `Invoice`, `Call`) with **`Proceed to Add Actions →`** CTA.
+  - New rules open on **Select Trigger** (grouped trigger categories: `Process`, `Client`, `Appointment`, `Invoice`, `Call`, `Task`) with **`Proceed to Add Actions →`** CTA.
   - Once actions mode (`Add Actions` categories: `Logic & Routing`, `Create CRM Entities`, `Records & Billing`, `Communication`, `Data & Assignment`) is active, clicking the canvas Start/Trigger node **does not** switch the left panel back to trigger categories; switching triggers requires clicking **`← Change Trigger`** at the bottom of the left panel.
 - **Double-Click Parameter Drawer (`StepDetailDrawer` `35vw`, `onlyParameters={true}`):** Single-clicking selects/highlights a node or drags it; **double-clicking** any canvas node (Trigger, Condition, Wait, or Action) opens its parameter drawer with flat clean inputs and the dark crystal **`Save Changes`** footer CTA (`from-[#181e25] to-[#2c3e50]`).
 - **Canvas Controls & Connection Mechanics:** Floating toolbar provides `Undo`, `Redo`, `Zoom In/Out` (`25%`–`200%`), `Max View / Fit to Screen`, `Hand Tool` (`Space` hold/click-drag pan), and dark crystal **`Tidy Up`** (`computeTreeCanvasLayout`). Hovering any Bezier edge reveals `[+]` (**Insert Step Between** searchable menu) and `[Trash2]` (**Delete Connection**, preserving both nodes). Dragging/clicking from a bottom output port dot to another node's top input port connects steps while blocking circular ancestor links (`isStepAncestor`).
@@ -142,7 +142,7 @@ Standardizes how automations are authored inside `AddAutomationDrawer.tsx` (`88v
 | F-2-1 | **Given** a canvas node in `FlowBuilderTab`, **when** rendered, **then** it displays `CrystalOrbIcon`, title, and dynamic subtitle without `TRIGGER`/`ACTION` role chips or raw step-key IDs. |
 | F-2-2 | **Given** the sidebar is in **Add Actions** mode, **when** the user clicks the Trigger node on canvas, **then** the sidebar stays in **Add Actions** unless **`← Change Trigger`** is clicked, and double-clicking any node opens `StepDetailDrawer`. |
 
-### F-3: Event Trigger Nodes (`Process`, `Client`, `Appointment`, `Invoice`, `Call`)
+### F-3: Event Trigger Nodes (`Process`, `Client`, `Appointment`, `Invoice`, `Call`, `Task`)
 
 #### 1. What it does
 Every Global Automation begins with one Start Trigger node (`type: "start"`) from `GLOBAL_TRIGGER_CATALOG`, paired with `trigger_config` parameter filtering:
@@ -151,6 +151,7 @@ Every Global Automation begins with one Start Trigger node (`type: "start"`) fro
 - **Appointment Triggers (`calendar` purple orb):** `Appointment Created` (`appointment.created`) — fires when a booking is scheduled; `Appointment Updated` (`appointment.updated`) — fires when time, provider, or stage changes.
 - **Invoice Triggers (`receipt` amber orb):** `Invoice Created` (`invoice.created`) — fires when a billing invoice is drafted/created; `Invoice Updated` (`invoice.updated`) — fires when invoice items, amounts, or payment status update.
 - **Call Triggers (`phone` blue orb):** `Call Created` (`call.created`) — fires when an inbound or outbound call session starts; `Call Updated` (`call.updated`) — fires when recording, transcript, AI analysis, or disposition updates.
+- **Task Triggers (`checksquare` fuchsia orb):** `Task Created` (`task.created`) — fires when a new task is created or assigned via `useTasks().addTask`; `Task Updated` (`task.updated`) — fires when task details, status, stage, deliverables, or assignee are modified via `useTasks().updateTask`, `toggleDeliverable`, or `toggleDeliverableForUser`. (`EVENT_CATALOG.task` also defines `task.assigned`, `task.status_changed`, `task.completed`, and `task.overdue`, while the Flow Builder trigger catalog exposes `task.created` and `task.updated`.)
 - **Trigger Behavior & Filtering:** Double-clicking the Trigger node opens `trigger_config` where admins choose the exact event (`created` vs `updated`), optional process/stage filters, product/service/payment-mode filters, monitored fields (`any`/`all` match logic), and optional trigger guard conditions evaluated by `ruleEngine.ts` before any downstream node runs.
 
 #### 2. What it includes
@@ -161,7 +162,8 @@ Every Global Automation begins with one Start Trigger node (`type: "start"`) fro
 | F-3.3: Appointment Triggers | Trigger | `appointment.created` and `appointment.updated` with `appointmentServiceFilter`, provider filter, and stage filters | ● Works | Evaluates when `appointmentService` emits create/update/stage events |
 | F-3.4: Invoice Triggers | Trigger | `invoice.created` and `invoice.updated` with `invoicePaymentMode` and stage filters | ● Works | Evaluates when `invoiceService` creates or updates invoices |
 | F-3.5: Call Triggers | Trigger | `call.created` and `call.updated` with telephony session context; enables `Caller Intent` mode inside downstream **Condition** nodes | ● Works | Fires on call creation or post-call transcript/analysis update |
-| F-3.6: Check-in Trigger Guard | Rule | Legacy check-in rules remain filtered when rules load from storage | ◐ Simulated | Decision needed: D-113 |
+| F-3.6: Task Triggers | Trigger | `task.created` and `task.updated` emitted by `tasksStore.ts`; `ruleEngine.ts` evaluates matching rules and `validateRuleEntityTarget` resolves `DEFAULT_ENTITY_PROCESSES.task` | ● Works | Skips client stage sync for `recordType === "task"` |
+| F-3.7: Check-in Trigger Guard | Rule | Legacy check-in rules remain filtered when rules load from storage | ◐ Simulated | Decision needed: D-113 |
 
 #### 3. Worked example
 | # | Situation | What the user does | Result |
@@ -176,7 +178,7 @@ Every Global Automation begins with one Start Trigger node (`type: "start"`) fro
 #### 5. Acceptance criteria
 | # | Criteria |
 | :--- | :--- |
-| F-3-1 | **Given** any of the 5 trigger categories (`Process`, `Client`, `Appointment`, `Invoice`, `Call`), **when** configured with `.created` or `.updated` and filters, **then** `trigger_config` persists and `ruleEngine.ts` evaluates matching events accurately. |
+| F-3-1 | **Given** any of the 6 trigger categories (`Process`, `Client`, `Appointment`, `Invoice`, `Call`, `Task`), **when** configured with `.created` or `.updated` and filters, **then** `trigger_config` persists and `ruleEngine.ts` evaluates matching events accurately. |
 
 ### F-4: Logic & Routing Nodes (`Condition`, `Wait / Delay`, `Update to stage`, `Parallel Branches`, `End Workflow`)
 
@@ -260,30 +262,30 @@ Creates or duplicates core CRM records inside an automation flow using live fiel
 #### 1. What it does
 Creates structured, deliverable-driven CRM tasks synchronized parameter-for-parameter with the Tasks module (`TaskQuickCreateDrawer`):
 - **Task Title & Task Description Card:** Grouped together inside a single bordered section (`Task Title *` required input + `Task Description` textarea). Both inputs place their inline field-picker (`<Sliders />`) and clear (`<X />`) buttons **inside** their respective input/textarea containers (`alignTop` in Description). No standalone `Important` star button is shown above Task Title.
-- **Task Responsible Card (`Assignment Source` Dropdown):** Features a dropdown replacing segmented toggles:
-  - **`Inherit from Previous Node`:** Automatically inherits the assigned owner from an earlier automation step (e.g., `Assign Responsible`) or falls back to the trigger record owner.
-  - **`Custom`:** Switch between **Team Members** (`Role` filter + multi-select `Select Members` + **`Assignment Strategy`**: `Round Robin — Rotate evenly across selected members` or `Assign All Selected — Create individual tasks per member`) and **Contacts** (`Category` filter + multi-select `Select Contacts`).
-- **Mark Required Toggle (`isRequired`):** Toggle switch synced with `TaskEntity.isRequired` in `TaskQuickCreateDrawer` to enforce task completion before workflow/stage advancement.
+- **Task Responsible Card (`Assignment Source` Dropdown):** Defaults to **`Inherit from Previous Node`** (`responsibleSource === "custom" ? "custom" : "inherit"`), with **`Choose Responsible`** as the second option (replacing `"Custom"`):
+  - **`Inherit from Previous Node` (default):** Displays an **`Inherit Assignee Type`** (`inheritResponsibleType`) dropdown with **`Team Member`** (inherits automatically from a previous node such as `Assign Responsible`, or falls back to the triggering record owner) and **`Contact`** (inherits the Contact automatically from the triggering record or a previous `Create Contact` step).
+  - **`Choose Responsible`:** Switch between **Team Members** (`Role` filter + multi-select `Select Members` + **`Assignment Strategy`**: `Round Robin — Rotate evenly across selected members` or `Assign All Selected — Create individual tasks per member`) and **Contacts** (`Category` filter + multi-select `Select Contacts`).
+- **Mark as Important Toggle (`isImportant` / `taskIsImportant`):** Replaces the removed `Mark Required` (`isRequired`) switch. Renders a `Star` icon toggle card (`"Flags this task with high urgency priority"`) synced with the **Mark as Important** toggle in `TaskQuickCreateDrawer.tsx` (`TaskEntity.isImportant`).
 - **Workflow Pipeline Card:** Bordered dropdown selecting from Task pipelines (`entityType === "task"` / `DEFAULT_TASK_PROCESSES`).
 - **Schedule Card (Relative Offset Only):** Configures **Deadline Offset** (`number` + `Hours` / `Days` / `Weeks`) and **Target Time** (`<input type="time">`); the `Fixed Date` toggle is removed.
 - **Repeat (Recurrence) Card:** Toggle enabling recurring task creation with `Every <N> <Days|Weeks|Months|Years>`, `End Recurrence` (`never` / `count` / `date`), and `Skip weekends`.
-- **Observers Card (`Observer Source` Dropdown):** Uses an **Observer Source** dropdown (`Custom` vs `Inherit from Previous Node`) matching Task Responsible; when `Custom`, provides `Role` filter, multi-select `Select Observer Members`, and **Observer Strategy** (`Round Robin` or `Assign All Selected`).
+- **Observers Card (`Observer Source` Dropdown):** Offers **`Choose Observers`** (replacing `"Custom"`) and **`Inherit from Previous Node`**. When `Choose Observers` is selected, provides `Role` filter, multi-select `Select Observer Members`, and **Observer Strategy** (`Round Robin` or `Assign All Selected`).
 - **Task Studio Deliverables Card:** Add (`+ Add Deliverable`), reorder positions (**Up / Down** chevrons via `moveStudioItem`), mark deliverable importance, delete, and attach resources across all types: **`None`**, **`File`**, **`Image`**, **`Video`**, **`URL`**, and **`HTML Block`** (supporting `Direct Upload` up to 1MB via FileReader or `Online URL` with inline preview).
 
 #### 2. What it includes
 | Item | Type | What it does (as built) | Status | Notes |
 | :--- | :--- | :--- | :--- | :--- |
 | F-6.1: Task Title & Description Card | Form Group | Shared bordered card; inline `<Sliders />` + clear inside Title input & Description textarea (`alignTop`); no `Important` star above Title | ● Works | Substitutes `{{field}}` tokens into created task |
-| F-6.2: Task Responsible (`Assignment Source`) | Dropdown | `Assignment Source` dropdown (`Custom` / `Inherit from Previous Node`); Team/Contact filters, multi-select, `Round Robin` vs `Assign All Selected` | ● Works | Inherits owner from prior `Assign Responsible` step or rotates/fans out |
-| F-6.3: Mark Required & Workflow Pipeline | Toggle, Select | Standalone `Mark Required` switch (`isRequired`) + bordered `Workflow Pipeline` selector (`DEFAULT_TASK_PROCESSES`) | ● Works | Gates stage/workflow completion when `isRequired` is on |
+| F-6.2: Task Responsible (`Assignment Source`) | Dropdown | `Assignment Source` (`Inherit from Previous Node` default with `Inherit Assignee Type` `Team Member`/`Contact`, or `Choose Responsible` with Team/Contact filters, multi-select, `Round Robin` vs `Assign All Selected`) | ● Works | Inherits Team Member or Contact from prior nodes, or assigns explicitly |
+| F-6.3: Mark as Important & Workflow Pipeline | Toggle, Select | Standalone `Mark as Important` switch (`isImportant`, replacing removed `Mark Required`) + bordered `Workflow Pipeline` selector (`DEFAULT_TASK_PROCESSES`) | ● Works | Synced with `TaskQuickCreateDrawer`; runtime `create_task` executor in `ruleEngine.ts` not yet wired (`D-110`) |
 | F-6.4: Schedule & Repeat Recurrence | Form Group | Bordered `Schedule` (`Deadline Offset` + `Target Time`, no `Fixed Date` toggle) + `Repeat (Recurrence)` card (`Every N`, `End Recurrence`, `Skip weekends`) | ● Works | Computes due timestamp relative to trigger execution |
-| F-6.5: Observers (`Observer Source`) | Dropdown | `Observer Source` dropdown (`Custom` / `Inherit from Previous Node`) + Role + MultiSelect + `Observer Strategy` (`Round Robin` / `Assign All Selected`) | ● Works | Attaches or rotates team observers on created task |
+| F-6.5: Observers (`Observer Source`) | Dropdown | `Observer Source` dropdown (`Choose Observers` vs `Inherit from Previous Node`) + Role + MultiSelect + `Observer Strategy` (`Round Robin` / `Assign All Selected`) | ● Works | Attaches or rotates team observers on created task |
 | F-6.6: Task Studio Deliverables | Checklist | `+ Add Deliverable`, `ChevronUp` / `ChevronDown` reordering (`moveStudioItem`), importance toggle, and `None`/`File`/`Image`/`Video`/`URL`/`HTML Block` resources | ● Works | Persists ordered deliverable checklist and rich media/URL attachments |
 
 #### 3. Worked example
 | # | Situation | What the user does | Result |
 | :--- | :--- | :--- | :--- |
-| 1 | Clinic automates pre-visit insurance check after Lead assignment | Configures `Assign Responsible` followed by `Create Task` with `Assignment Source = Inherit from Previous Node`, `Observer Source = Custom` (`Round Robin`), `Mark Required = On`, and 2 ordered Studio Deliverables | **Created task inherits the newly assigned coordinator, rotates an observer, blocks stage completion until finished, and attaches ordered resources** |
+| 1 | Clinic configures pre-visit insurance check after Lead assignment | Configures `Assign Responsible` followed by `Create Task` with `Assignment Source = Inherit from Previous Node` (`Inherit Assignee Type = Team Member`), `Observer Source = Choose Observers` (`Round Robin`), `Mark as Important = On`, and 2 ordered Studio Deliverables | **Step saves inherited Team Member assignment, rotated observer, high-urgency Important flag, and ordered deliverables** |
 
 #### 4. Jobs to be done
 | # | User | Job to be done |
@@ -294,7 +296,7 @@ Creates structured, deliverable-driven CRM tasks synchronized parameter-for-para
 | # | Criteria |
 | :--- | :--- |
 | F-6-1 | **Given** `Create Task` parameters in `StepDetailDrawer`, **when** rendered, **then** **Task Title** and **Task Description** share one bordered card with no `Important` star above Title and inline field pickers sit inside both containers. |
-| F-6-2 | **Given** **Task Responsible** and **Observers**, **when** configured, **then** both select `Custom` vs `Inherit from Previous Node` via dropdowns with Round Robin support, **Schedule** omits `Fixed Date`, **Workflow Pipeline** has a border, and **Task Studio Deliverables** support up/down reordering and all 6 resource types. |
+| F-6-2 | **Given** **Task Responsible**, **Mark as Important**, and **Observers**, **when** configured, **then** **Assignment Source** defaults to `Inherit from Previous Node` with `Inherit Assignee Type` (`Team Member` / `Contact`) alongside `Choose Responsible`, **Mark as Important** replaces `Mark Required`, **Observers** uses `Choose Observers` / `Inherit from Previous Node`, **Schedule** omits `Fixed Date`, **Workflow Pipeline** has a border, and **Task Studio Deliverables** support up/down reordering and all 6 resource types. |
 
 ### F-7: Records & Billing Nodes (`Generate Invoice`, `Generate Document`, `Send Payment`, `Send Invoice`)
 
@@ -400,10 +402,10 @@ Modifies CRM attributes, distributes ownership across staff, and pushes structur
 | :--- | :--- | :--- | :--- | :--- |
 | F-1 | Global Automated Rule Registry, KPI Capsules & Runtime Safeguards | F-1.1 – F-1.8 | ● / ◐ / ○ | Manages rules table, 4 KPI filter capsules, loop guard, idempotency, entity validation, and cascaded stage moves; lacks sidebar link, audit log drawer, and role gating. |
 | F-2 | Visual Flow Builder Canvas UI, Crystal Nodes & Trigger Lock Behavior | F-2.1 – F-2.7 | ● / ○ | Crystal node cards (no role chips/raw IDs), locked Trigger sidebar via `← Change Trigger`, double-click `StepDetailDrawer`, and Tidy Up canvas controls. |
-| F-3 | Event Trigger Nodes (`Process`, `Client`, `Appointment`, `Invoice`, `Call`) | F-3.1 – F-3.6 | ● / ◐ | Process, Client, Appointment, Invoice, and Call `Created` / `Updated` triggers with entity, stage, and monitored-field filters. |
+| F-3 | Event Trigger Nodes (`Process`, `Client`, `Appointment`, `Invoice`, `Call`, `Task`) | F-3.1 – F-3.7 | ● / ◐ | Process, Client, Appointment, Invoice, Call, and Task `Created` / `Updated` triggers with entity, stage, and monitored-field filters. |
 | F-4 | Logic & Routing Nodes | F-4.1 – F-4.5 | ● / ◐ | Dot-branched Condition (`Case N` + `Else` without empty boxes), Wait/Delay, Update to stage (`End current process`), Parallel, and End. |
 | F-5 | Create CRM Entities (`Create Contact`, `Create Appointment`, `Create Process`, `Duplicate Process`) | F-5.1 – F-5.4 | ● | Replaces `Create Client` with `Create Contact` and adds relative `Create Appointment`, `Create Process`, and auto-copying `Duplicate Process`. |
-| F-6 | Create CRM Entity — `Create Task` | F-6.1 – F-6.6 | ● | Full task parity with `TaskQuickCreateDrawer`, grouped Title/Description, Responsible & Observer inheritance/Round Robin dropdowns, `Mark Required`, offset Schedule, and reorderable Studio Deliverables. |
+| F-6 | Create CRM Entity — `Create Task` | F-6.1 – F-6.6 | ● | Mirrors `TaskQuickCreateDrawer` with grouped Title/Description, Responsible (`Inherit from Previous Node` + `Inherit Assignee Type` / `Choose Responsible`), `Mark as Important`, `Choose Observers`, offset Schedule, and reorderable Studio Deliverables. |
 | F-7 | Records & Billing Nodes | F-7.1 – F-7.4 | ● | Idempotent `Generate Invoice`, scoped/entity-filtered `Generate Document`, `Send Payment`, and `Send Invoice`. |
 | F-8 | Template-Only Communication Nodes | F-8.1 – F-8.3 | ● | Connected Account + approved Template pickers with previews for `Send WhatsApp`, `Send SMS`, and `Send Email`. |
 | F-9 | Data, Assignment & Integration Nodes | F-9.1 – F-9.3 | ● | Multi-block `Field Update`, `MultiSelectDropdown` `Assign Responsible` (`Round Robin` / `Random`), and variable-mapped `Webhook`. |
@@ -443,7 +445,7 @@ The capsules count every stored rule, while the table filters product rules by o
 
 ## 6. Cross-module journeys this module appears in
 
-Global Automations react across the appointment, client/contact, process, task, invoice, and call lifecycles, cascading stage moves (`.entered_stage`), generating invoices and documents, creating tasks with deliverables, and dispatching template notifications.
+Global Automations react across the appointment, client/contact, process, task, invoice, and call lifecycles, cascading stage moves (`.entered_stage`), generating invoices and documents, emitting `task.created` / `task.updated` events, and dispatching template notifications.
 
 ## 7. Open decisions
 
@@ -459,6 +461,7 @@ Global Automations react across the appointment, client/contact, process, task, 
 
 | Date | Change |
 | :--- | :--- |
+| 2026-11-27 | Added **Task** triggers (`task.created`, `task.updated` emitted by `tasksStore.ts`, matched in `ruleEngine.ts` and `validateRuleEntityTarget`); updated `Create Task` so `Assignment Source` defaults to `Inherit from Previous Node` with `Inherit Assignee Type` (`Team Member` / `Contact`) alongside `Choose Responsible`, replaced `Mark Required` with `Mark as Important`, and renamed `Custom` observers to `Choose Observers`. |
 | 2026-11-27 | Updated for Crystal Node Cards, locked Trigger navigation (`← Change Trigger`), double-click `StepDetailDrawer`, dot-branched Condition cards, `Create Contact` (replacing `Create Client`), `Duplicate Process`, `Create Task` full `TaskQuickCreateDrawer` parity, `Send Payment` / `Send Invoice`, Template-only `Send WhatsApp`/`SMS`/`Email`, `Assign Responsible` (`MultiSelectDropdown`, `Round Robin`/`Random`), `Update to stage` `End current process` switch, and `ruleEngine.ts` safeguards. |
 | 2026-11-14 | Added every node and trigger of the rule builder in detail, as built. |
 | 2026-11-14 | Rewritten to describe the prototype as built. Added status marks, roles, metrics, journeys and decisions. |

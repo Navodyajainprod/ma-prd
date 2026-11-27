@@ -5,14 +5,14 @@ module: "reference"
 channel: "build-status"
 status: "In Review"
 created_date: "2026-11-14"
-last_updated: "2026-11-14"
+last_updated: "2026-11-27"
 ---
 
 | Product | REFERENCE |
 | Module | BUILD STATUS BOARD |
 | Status | In Review |
 | Generated | by `scripts/build-status-board.mjs` from the status marks in every PRD page |
-| Last updated | 2026-11-14 |
+| Last updated | 2026-11-27 |
 
 ## 1. How to read this board
 
@@ -30,11 +30,11 @@ The page's overall build status is set by the page itself: **Works** if at least
 
 | Product | Pages | Features | Rows | ● Works | ◐ Simulated | ○ Not built | Share working |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| Client | 43 | 166 | 1417 | 535 | 531 | 351 | 38% |
+| Client | 43 | 169 | 1388 | 547 | 504 | 337 | 39% |
 | Admin | 24 | 76 | 561 | 241 | 161 | 159 | 43% |
 | Companion | 9 | 29 | 186 | 70 | 61 | 55 | 38% |
 | AI Receptionist | 17 | 65 | 328 | 170 | 91 | 67 | 52% |
-| **All products** | 93 | 336 | 2492 | 1016 | 844 | 632 | 41% |
+| **All products** | 93 | 339 | 2463 | 1028 | 817 | 618 | 42% |
 
 ## 3. Client
 
@@ -49,7 +49,7 @@ The page's overall build status is set by the page itself: **Works** if at least
 | Sign-in, Sign-up, Verification, Invite and Route Guards | `client/auth/access.md` | ◐ Partly simulated | 4 | 13 | 12 | 9 |
 | Practice Onboarding Wizard and Plan Recommendation | `client/auth/onboarding.md` | ◐ Partly simulated | 5 | 16 | 8 | 9 |
 | Public Pricing Page and Payment Screen | `client/auth/pricing-payment.md` | ◐ Partly simulated | 3 | 11 | 8 | 3 |
-| Automation: Event Rules Registry and Rule Builder | `client/automation.md` | ◐ Partly simulated | 6 | 26 | 31 | 19 |
+| Global Automation Engine, Flow Canvas UI & Node Specifications | `client/automation.md` | ◐ Partly simulated | 9 | 38 | 4 | 5 |
 | Call Logs, Telephony Hub & AI Transcription | `client/call-logs.md` | ◐ Simulated | 5 | 7 | 21 | 16 |
 | Chats: Inbox and Care Groups | `client/chat/chat.md` | ◐ Partly simulated | 5 | 14 | 15 | 14 |
 | Chats: Companion Channel | `client/chat/companion.md` | ◐ Partly simulated | 5 | 11 | 12 | 6 |
@@ -153,4 +153,4 @@ The page's overall build status is set by the page itself: **Works** if at least
 
 | Date | Change |
 | :--- | :--- |
-| 2026-11-14 | Generated from the status marks in every PRD page. |
+| 2026-11-27 | Generated from the status marks in every PRD page. |
