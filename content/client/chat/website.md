@@ -7,26 +7,27 @@ route: "/chats?channel=website"
 status: "In Review"
 build_status: "Partly simulated"
 created_date: "2026-11-10"
-last_updated: "2026-11-14"
+last_updated: "2026-11-28"
 ---
 
 | Product | CLIENT |
+| :--- | :--- |
 | Module | CHATS: WEBSITE CHANNEL |
 | Route | `/chats?channel=website` |
 | Status | In Review |
 | Build status | Partly simulated |
 | Created | 2026-11-10 |
-| Last updated | 2026-11-14 |
+| Last updated | 2026-11-28 |
 
 ## At a glance
 
 | | |
 | :--- | :--- |
-| **What it is** | The Website view of the Chats inbox plus a **Website Widget Settings** drawer with five sections (design, pre-chat form, first responder, responsible settings, embed code) and a visitor chat simulator. Only the simulator produces website conversations. |
-| **Who uses it** | Care Coordinator (reads website threads). Practice Admin and Practice Manager (configure the widget). No role is checked. |
-| **Where you start it** | **Chats** in the sidebar, then **Website** in the channel picker. The settings cog is in the top bar. The simulator opens from the small "(dev)" link in the page header and from a test form inside the settings drawer. |
-| **Where the result goes** | A new or matched client in Clients, the client's Activity timeline, the Process call log, and the Website inbox. No hosted widget and no appointment is created. |
-| **How real is it** | 0 features work, 5 are partly simulated, 0 are not built. See the legend below. |
+| **What it is** | Multi-channel **Website** workspace inside **Chats** with a top-bar **Website Channel switcher** (`+ Add channel` / edit), three sub-modes (**Inbox**, **Agent**, **Templates**), a 7-section **Website Channel** setup drawer with an interactive **Widget and Launcher** live preview, single-channel **Website Agent** rules with channel-scoped handoffs, and dedicated **Website Templates**. |
+| **Who uses it** | Care Coordinator (reads website threads and uses quick-reply templates). Practice Admin and Practice Manager (create/edit Website Channels, team member avatars, pre-chat rules, and Website Agent rules). No role is checked. |
+| **Where you start it** | **Chats** in the sidebar, then **Website** in the channel picker. Pick or create a channel from the **Website Channel dropdown**, or switch between **Inbox**, **Agent**, and **Templates**. |
+| **Where the result goes** | Website channel configs (`mantra_website_channels_v1`), Website Agent rules (`mantra_website_agent_rules_v1`), and Website quick-reply templates (`mantra_website_templates`) persist in browser `localStorage`. Inbox conversations use the shared inbox store and simulator. |
+| **How real is it** | 1 feature works, 3 are partly simulated, 0 are not built. See the legend below. |
 
 **Build-status legend used on every row of this PRD**
 
@@ -40,281 +41,216 @@ last_updated: "2026-11-14"
 
 | Related product | Feature / change | How it shows up in this product | Link |
 | :--- | :--- | :--- | :--- |
-| Client (Clients) | Visitor becomes a contact | The simulator finds a client by phone, email or name alone. Otherwise it creates a contact in the chosen Contact Category, or "Lead" when Auto Create Contact is off. Contacts are stored in the browser session only. | [View Clients](/client/clients) |
-| Client (Workflows) | Requirement to workflow and stage | Each requirement maps to a Process Entity, Workflow and Stage. The stage sets the reply. The visitor is not enrolled in the process. | [View Workflows](/client/workflows) |
-| Client (Process) | Stage move from the test drawer | A stage move in the Test Website Chat drawer creates or updates a Process call-log row. It shows in the Process List only. | [View Process List](/client/processes/list) |
-| Companion | Contact and appointment sync | Not connected. The earlier PRD promised appointment records. The widget creates no appointment and nothing reaches the patient portal. | [View Companion Messages](/companion/chat) |
-| Client (Chats) | Shared inbox | Simulator messages appear in the Website channel. Assignment, reply and attach follow the inbox page. | [View Chats Inbox](/client/chat/chat) |
+| Client (Clients) | Visitor becomes a contact | The simulator finds a client by phone, email or name alone, or creates a session contact (`CL-SIM-<time>`). | [View Clients](/client/clients) |
+| Client (Settings / Team) | Channel team members & avatars | **5. Team Members** reads active team members from `teamStore` filtered by active organization, and stores per-channel custom avatars in `customProfiles`. | [View Team Settings](/client/settings/team) |
+| Client (Workflows) | Requirement to workflow & stage | Pre-chat requirements and Website Agent rules can reference workflows/stages. Visitor enrollment is not automatic in live runtime. | [View Workflows](/client/workflows) |
+| Client (Chats) | Shared inbox & sub-modes | Website uses the shared inbox plus dedicated **Website Channel**, **Website Agent**, and **Website Templates** views. | [View Chats Inbox](/client/chat/chat) |
 
 ## 1. Module Summary
 
 ### The story in one minute
 
-Priya Nair picks **Website** in the channel picker. One sample visitor thread is listed. The header shows Bot Active, but she cannot assign the thread and the composer has no gear. She presses the settings cog and the **Website Widget Settings** drawer opens. In **Pre-chat form** she adds a requirement "Book an Appointment" and maps it to Appointment, Appointment Flow and Booked. She turns on **Auto Create Contact** and picks Lead. The drawer saves every edit as she types. She runs a test visitor named Sarah Johnson. The reply uses the Booked stage prompt and a new thread appears in the Website inbox. Priya notices the simulator matched Sarah to her existing record by name alone.
+Priya Nair switches the Chats channel picker to **Website**. In the top bar she sees the active **Website Channel dropdown** (`Main Clinic Website`, `Patient Intake Portal`, plus **+ Add channel**) alongside **Inbox**, **Agent**, and **Templates**. She opens **Edit Website Channel** and walks through the 7 vertically stacked sections while watching the sticky **Live Preview** (**Widget** and **Launcher** modes): she sets the channel name and headline, uploads a chatbot profile picture (which appears in the chat header and the minimized Auto Welcome callout while the launcher button stays an icon), chooses bottom-right position, sets the Pre-chat Form to show after the customer's first message, assigns team members with custom photos and turns on **Show available online team members**, configures the **Auto Welcome Message** delay, and restricts **Allowed website** to 1 domain (`0/1` or `1/1`). In **Agent**, every Website Agent rule binds to a single Website Channel and its handoff assignee picker lists only team members added to that channel. In **Templates**, she creates reusable slash-shortcut quick replies (`/welcome`, `/book`) in the dedicated **Website Template** drawer.
 
 ### What is real and what is not
 
-- **Real in the prototype:** the settings drawer and its saved values, the cascading Process Entity, Workflow and Stage pickers, the Contact Category dropdown, the drag-to-reorder priority list, the embed snippet, and the hidden **New Group** button.
-- **Simulated:** every visitor conversation, the stage replies and buttons, and the contacts created. They run only in the simulator, with a contact id of the form `CL-SIM-<time>`. Working hours, distribution mode, priority order and transfer phrases are saved but never read by anything.
-- **Not built:** live presence, page URL and visitor details, human takeover, resolve and archive, escalation to the Responsible queue, out-of-office replies, and a hosted widget.
+- **Real in the prototype (`localStorage`):** Multiple Website Channels (`useWebsiteChannels`), 7-section channel configuration (`Name`, `Appearance & Chatbot Profile`, `Position`, `Pre-chat Form & Routing`, `Team Members`, `Auto Welcome Message`, `Installation & Embed Script`), 1-website restriction per channel, team member assignment + base64 photo upload, online members preview card, scrollable Widget/Launcher live preview, single-channel Website Agent rules, channel-scoped handoff member lists, and Website Templates with merge variable picker.
+- **Simulated:** Embedded `<script data-key="wk_...">` loading on external sites, visitor presence/IP telemetry, automatic delayed pop-up timing on a live storefront, and live AI/human handoff execution.
+- **Not built:** Live hosted CDN widget runtime, real-time visitor co-browsing/IP geo lookup, and server-side webhook delivery.
 
 ### Journey position
 
 ```
-Settings drawer ─▶ Requirement mapping ─▶ Test visitor ─┬▶ Contact (find or create)
-                                                         ├▶ Stage prompt reply ─▶ Website inbox
-                                                         └▶ Activity and Process call log
+Website Channel (+ Add / Edit) ─▶ 7-Section Config & Live Preview ─┬─▶ Inbox (Visitor Threads)
+                                                                   ├─▶ Agent (Single-Channel Rules + Channel Team Handoffs)
+                                                                   └─▶ Templates (Slash Quick Replies)
 ```
 
 ## 2. Feature Requests
 
-### F-1: Website threads in the inbox
+### F-1: Multi-channel switcher and Inbox threads
 
 #### 1. What it does
-Priya sees website visitor threads in the inbox. Only one sample visitor thread is stored. The header shows Bot Active, Assigned or a dead Unassigned button. The composer has no gear, so a website thread cannot be assigned or taken over.
+Website supports multiple configured channels via a top-bar **Channel Dropdown** (before **Inbox**, **Agent**, and **Templates**) with a **+ Add channel** CTA and per-channel edit action. Selecting **Inbox** shows visitor threads for Website chat.
 
 #### 2. What it includes
 | Item | Type | What it does (as built) | Status | Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| F-1.1: Website thread list | List | Lists website threads with unread badge. Simulator runs add threads | ◐ Simulated | One sample thread is stored. No hosted widget feeds it |
-| F-1.2: Header state | Button | Bot Active, Assigned or Unassigned | ◐ Simulated | Unassigned does nothing and a paused bot cannot be resumed (G4-E-05) |
-| F-1.3: Composer | Composer | Text and a paperclip. The gear is removed | ● Works | Sending does not pause the bot |
-| F-1.4: Live session card and presence | Card | Show the visitor online, the page URL and duration | ○ Not built | (G4-WEB-01) |
-| F-1.5: Visitor details panel | Panel | IP location, referrer and form answers | ○ Not built | (G4-WEB-02) |
-| F-1.6: Human takeover | Toggle | A human reply pauses the AI | ○ Not built | (G4-WEB-03) |
-| F-1.7: Resolve and archive | Button | Close and archive a session | ○ Not built | The handler has no control (G4-E-06). Decision needed: D-140 |
+| F-1.1: Website Channel dropdown | Dropdown | Switches active Website channel, opens edit drawer, or launches **+ Add channel** | ● Works | Clean single-line items with `+ Add channel` CTA |
+| F-1.2: Sub-mode switcher | Segmented | Switches between **Inbox**, **Agent**, and **Templates** | ● Works | Separate views and top-bar actions per mode |
+| F-1.3: Website thread list | List | Lists website visitor threads with unread badge | ◐ Simulated | Uses stored/simulator threads |
+| F-1.4: Live session card and presence | Card | Show live visitor online status, page URL, and duration | ○ Not built | No hosted widget telemetry |
+| F-1.5: Human takeover & resolve | Controls | Pause bot on staff reply and resolve/archive thread | ○ Not built | Stored thread controls only |
 
 #### 3. Worked example
-Priya checks the website channel.
+Priya manages two website channels and switches to Inbox.
 
 | # | Situation | What the user does | Result |
 | :--- | :--- | :--- | :--- |
-| 1 | Website is chosen | Opens the visitor thread | **The stream and a composer without a gear are shown** |
-| 2 | She wants to take over | Clicks the header | **Nothing happens and the bot keeps replying** |
+| 1 | Website is selected in the channel picker | Opens the channel dropdown and clicks **+ Add channel** | **The 7-section Website Channel drawer opens** |
+| 2 | She wants to view visitor chats | Selects **Inbox** in the segmented tabs | **Website visitor threads appear in the inbox** |
 
 #### 4. Jobs to be done
 | # | User | Job to be done |
 | :--- | :--- | :--- |
-| F-1-J1 | Care Coordinator | When visitors ask questions on our website, I want to see the page and the question as they chat, so that I understand their interest at once. |
+| F-1-J1 | Care Coordinator | When visitors message from different clinic sites, I want to switch Website channels cleanly, so that I review the right conversations. |
 
 #### 5. Acceptance criteria
 | # | Criteria |
 | :--- | :--- |
-| F-1-1 | **Given** a website thread, **then** the composer has a paperclip and Send but no gear. |
-| F-1-2 | **Given** staff send a message, **then** the bot is not paused. |
-| F-1-3 | **Given** the header reads Unassigned, **when** it is clicked, **then** nothing happens. |
+| F-1-1 | **Given** the Website channel view, **then** the top bar shows the Website Channel dropdown with `+ Add channel` and the `Inbox / Agent / Templates` tabs. |
+| F-1-2 | **Given** a website thread, **when** a staff member opens it, **then** the unread count clears. |
 
-### F-2: Visitor chat answered from the mapped workflow stage
+### F-2: Website Channel drawer (7-section setup and Live Preview)
 
 #### 1. What it does
-In the simulator a visitor chooses a requirement. The tool finds or creates a contact, loads the mapped workflow and stage, and replies with that stage's prompt. When the stage has an automation, its header and buttons are used instead. Both messages land in the Website inbox.
+Creating or editing a Website Channel opens **WebsiteChannelDrawer** with 7 vertically stacked bordered accordion sections on the left and a sticky **Live Preview** (**Widget** and **Launcher** views) on the right.
 
 #### 2. What it includes
 | Item | Type | What it does (as built) | Status | Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| F-2.1: Stage prompt | Rule | Builds the prompt from the stage pitch, description or process description | ◐ Simulated | Simulator only |
-| F-2.2: Stage reply and buttons | Reply | Replies with the stage automation output when one fires, else the prompt | ◐ Simulated | Simulator only |
-| F-2.3: Workflow and stage label | Label | The Test Website Chat drawer labels each AI turn "Workflow Prompt: workflow · stage" | ◐ Simulated | |
-| F-2.4: Stage moves | Hand-off | A stage move updates the Process call log and Activity | ◐ Simulated | Creates a row if none exists. Shows in the Process List only (G4-WEB-28) |
-| F-2.5: Messages in the inbox | Hand-off | Both messages are pushed into the Website channel | ◐ Simulated | A placeholder phone is used when none is given (G4-E-23) |
-| F-2.6: Escalation to the Responsible queue | Fallback | Hand to staff on request or an unknown question | ○ Not built | (G4-WEB-08). Decision needed: D-133 |
-| F-2.7: Appointment from the chat | Hand-off | Create appointment records | ○ Not built | The widget creates no appointment |
+| F-2.1: **1. Name** | Fields | Channel/bot name (`botName`) and headline (`botSubtitle`, e.g. `Online · Ready to help`) | ● Works | Name is shared as chatbot display name; headline shows below name in preview |
+| F-2.2: **2. Appearance & Chatbot Profile** | Controls | Chatbot profile image upload (falls back to initials), Primary color presets + hex picker, Theme mode (`Light`/`Dark`), Launcher icon rich library dropdown, and `Hide MantraAssist signature` | ● Works | Launcher button always displays the chosen launcher icon; uploaded bot photo renders in chat header & auto-welcome callout |
+| F-2.3: **3. Position** | Grid | Six screen anchor presets (`top-left`, `top-center`, `top-right`, `bottom-left`, `bottom-center`, `bottom-right`) | ● Works | Anchors both Widget card and Launcher button in Live Preview |
+| F-2.4: **4. Pre-chat Form & Routing** | Form + Select | Toggle `Collect visitor details before chat`, fields (`Full Name`, `Email`, `Phone`, `Requirement`), **`Show form`** timing (`Wait for customer's first message` / `Before the chat starts`), and **`First responder`** (`AI Agent` / `Human Team Member`) | ● Works | Live Preview reflects form timing (`after_first_message` vs `before_chat`) |
+| F-2.5: **5. Team Members** | Multi-select + Cards | Assign org team members (`agentQueue`), upload/clear custom photo per member (`customProfiles`), and toggle **`Show available online team members`** | ● Works | Renders `"We are online / and ready to help!"` with circular avatars, green status dots, and first names in Widget preview |
+| F-2.6: **6. Auto Welcome Message** | Textarea + Select | Editable **Welcome message** and **Show delay** (`Show immediately`, `After 3s`, `After 5s`, `After 10s`, `After 30s`) | ● Works | Displayed in minimized **Launcher** preview as a speech-callout bubble with bot photo, name, and text pointing to the launcher icon |
+| F-2.7: **7. Installation & Embed Script** | Snippet + Input | Copyable `<script>` embed snippet (`wk_...`) and **Allowed website** restriction capped at **1 website per channel** (`0/1` or `1/1`) | ◐ Simulated | Enforces max 1 website URL in UI and store; no live hosted script server |
+| F-2.8: **Live Preview** | Viewport | **Widget and Launcher** toggle, constrained scrollable widget body (`4px` `.scrollbar-thin-clean` scrollbar), pinned header & composer | ● Works | Allows scrolling through online team strip, messages, and all pre-chat fields |
 
 #### 3. Worked example
-Priya runs a test visitor.
+Priya configures a new Website Channel.
 
 | # | Situation | What the user does | Result |
 | :--- | :--- | :--- | :--- |
-| 1 | Requirement "Book an Appointment" maps to Booked | Submits the test form as Sarah Johnson | **The reply uses the Booked stage prompt and is labelled with the workflow and stage** |
-| 2 | The visitor asks to speak to reception | Types the request | **No escalation happens** |
+| 1 | Section 5 Team Members | Selects 2 team members, uploads avatars, and enables **Show available online team members** | **Live Preview shows "We are online" with their circular photos and first names** |
+| 2 | Section 7 Installation | Adds `https://clinic.com` to **Allowed website** | **Counter shows `1/1` and adding a second website is blocked until removed** |
 
 #### 4. Jobs to be done
 | # | User | Job to be done |
 | :--- | :--- | :--- |
-| F-2-J1 | Patient | When I choose a requirement on the clinic site, I want an answer for that service, so that I do not get a generic reply. |
-| F-2-J2 | Practice Admin | When visitors pick a requirement, I want the mapped stage prompt used, so that each topic follows its script. |
+| F-2-J1 | Practice Admin | When setting up a Website Channel, I want to configure branding, team avatars, welcome delay, and the allowed website in one drawer with live preview, so that the widget matches our site. |
 
 #### 5. Acceptance criteria
 | # | Criteria |
 | :--- | :--- |
-| F-2-1 | **Given** a requirement mapped to an entity, workflow and stage, **when** a simulated visitor chats, **then** the reply uses that stage's prompt or automation output. |
-| F-2-2 | **Given** a simulated visitor, **then** the contact is not enrolled in the process and no appointment is created. |
-| F-2-3 | **Given** a request for a human, **then** no escalation happens. |
+| F-2-1 | **Given** `WebsiteChannelDrawer`, **then** it displays 7 vertically stacked sections (`Name`, `Appearance & Chatbot Profile`, `Position`, `Pre-chat Form & Routing`, `Team Members`, `Auto Welcome Message`, `Installation & Embed Script`). |
+| F-2-2 | **Given** 1 website is already added under **Allowed website**, **then** the user cannot add a second website without removing the existing one (`1/1`). |
+| F-2-3 | **Given** the minimized **Launcher** preview, **then** the launcher button shows only the selected icon while the adjacent welcome bubble displays the uploaded chatbot image, channel name, and welcome message. |
 
-### F-3: Pre-chat form, requirement mapping and contacts
+### F-3: Website Agent rules (single-channel and channel-scoped handoffs)
 
 #### 1. What it does
-In **Pre-chat form** Priya sets a greeting and ticks Name, Email, Phone and Requirement. Each requirement row has a label and three cascading pickers: **Process Entity** (Processes, Appointment, Invoice, Insurance & Claims, Task), **Workflow Name** and **Stage**. **Auto Create Contact** with a **Contact Category** decides whether a visitor becomes a contact.
+Under **Website → Agent**, admins manage Website AI Agent rules in a plain-text table and create/edit them in **WebsiteAgentDrawer**.
 
 #### 2. What it includes
 | Item | Type | What it does (as built) | Status | Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| F-3.1: Greeting and field checkboxes | Fields | Greeting text and Name, Email, Phone, Requirement ticks | ● Works | |
-| F-3.2: Requirement mapping | Row builder | Label, Process Entity, Workflow Name, Stage | ● Works | |
-| F-3.3: Cascade and resets | Rule | A new entity resets workflow and stage to the first options. A new workflow resets the stage | ● Works | |
-| F-3.4: Save Configuration | Button | Checks every requirement is fully mapped and a category is chosen, then toasts | ◐ Simulated | Every edit already autosaved, so invalid mappings are stored and Cancel cannot undo anything (G4-E-20) |
-| F-3.5: Auto Create Contact and Contact Category | Toggle, dropdown | Category list comes from the contact categories store | ● Works | |
-| F-3.6: Contact when Auto Create is off | Rule | The simulator still creates a contact, category "Lead" | ◐ Simulated | (G4-E-21). Decision needed: D-22 |
-| F-3.7: Match an existing client | Rule | Matches by phone, email or name alone | ◐ Simulated | Name alone links a stranger to a record (G4-E-22). Decision needed: D-22 |
-| F-3.8: Placeholder phone | Rule | A placeholder number is saved when none is given | ◐ Simulated | (G4-E-23) |
+| F-3.1: Plain-text Rules Table | Table | Plain-text rows (`NAME`, `WEBSITE CHANNEL`, `TRIGGER`, `REPLY MODE`, `HANDOFF CONDITIONS`, `RESOLVE`) with search and `+ New Rule` | ● Works | Uses `TableComponent` with smooth horizontal chevron scroll |
+| F-3.2: Single-channel binding | Select | **Connected Website Channel** requires selecting a single Website Channel (`All Website Channels` option removed) | ● Works | Rules, requirements, and team members scope strictly to that channel |
+| F-3.3: Channel-scoped Handoff assignees | Multi-select | **User level** handoff assignee picker lists only team members assigned to that rule's Website Channel (`ch.agentQueue`) | ● Works | Changing the connected channel automatically prunes non-member assignees; shows empty-state hint if no members are assigned yet |
+| F-3.4: Triggers, Replies & Resolve | Sections | Triggers (`new_message`, `requirement_selected`, `page_url`), Reply (`ai_prompt` / `canned_message`), Resolve rules | ◐ Simulated | Saved in `websiteAgentStore`; live AI runtime not connected |
 
 #### 3. Worked example
-Priya maps a requirement and tests it.
+Priya creates a Website Agent rule for `Main Clinic Website`.
 
 | # | Situation | What the user does | Result |
 | :--- | :--- | :--- | :--- |
-| 1 | A new requirement row | Picks Invoice, then Billing & Invoicing | **The Stage list refreshes with that workflow's stages** |
-| 2 | Auto Create is on with no category | Presses **Save Configuration** | **A message asks for a category. The earlier edits are already saved** |
-| 3 | Test visitor "Sarah Johnson" with a different email | Submits | **The chat attaches to the existing Sarah Johnson record** |
+| 1 | Section 1 Connected Channel | Opens **Connected Website Channel** dropdown | **Only individual Website Channels are listed; "All Website Channels" is not an option** |
+| 2 | Section 4 Hand off | Opens **Assign responsible** at User level | **Only team members added to `Main Clinic Website` appear in the picker** |
 
 #### 4. Jobs to be done
 | # | User | Job to be done |
 | :--- | :--- | :--- |
-| F-3-J1 | Practice Manager | When visitors pick a requirement, I want to map it to an entity, workflow and stage, so that the reply matches the topic. |
-| F-3-J2 | Front-desk Staff | When a visitor is made a contact, I want a category such as Lead, so that website inquiries land in the right segment. |
+| F-3-J1 | Practice Manager | When configuring Website Agent handoff rules, I want only team members assigned to that Website Channel to be selectable, so that escalations never route to the wrong staff. |
 
 #### 5. Acceptance criteria
 | # | Criteria |
 | :--- | :--- |
-| F-3-1 | **Given** a requirement row, **when** the entity changes, **then** workflow and stage reset to the first options. |
-| F-3-2 | **Given** Auto Create Contact is on with no category, **when** Save Configuration is pressed, **then** saving is refused. Earlier edits stay saved. |
-| F-3-3 | **Given** Auto Create Contact is off, **when** the simulator runs, **then** a contact is still created as Lead. |
-| F-3-4 | **Given** a visitor name equal to an existing client, **then** the chat is linked to that client. |
+| F-3-1 | **Given** `WebsiteAgentDrawer`, **then** `Connected Website Channel` requires selecting a single Website Channel (`All Website Channels` is absent). |
+| F-3-2 | **Given** a selected Website Channel with assigned team members, **when** opening the User-level handoff picker, **then** only team members assigned to that channel are listed. |
 
-### F-4: First responder and responsible settings
+### F-4: Website Templates (quick-reply canned responses)
 
 #### 1. What it does
-**First Responder** is an AI Assistant or Human Agent choice. **Responsible Settings** has working hours with a branch picker, a member list, three distribution modes and an agent display option. Sequential mode shows a drag-to-reorder list labelled "Priority 1 (First Responder)" and "Fallback #n". All of it is saved and none of it is applied to any conversation.
+Under **Website → Templates**, staff manage reusable live-chat quick replies with slash shortcuts in a dedicated plain-text table and **WebsiteTemplateDrawer** (completely separate from WhatsApp Templates).
 
 #### 2. What it includes
 | Item | Type | What it does (as built) | Status | Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| F-4.1: First Responder radio | Radio | AI Assistant or Human Agent | ◐ Simulated | Saved, never read. Decision needed: D-133 |
-| F-4.2: Responsible members | Picker | Chosen from the organisation's team roster | ● Works | |
-| F-4.3: Distribution mode | Dropdown | Simultaneous broadcast, Round-robin, Sequential priority | ◐ Simulated | Saved, never read |
-| F-4.4: Priority list | Drag list | Drag to reorder, no arrows, order saved | ● Works | Order is never used for routing |
-| F-4.5: Working hours | Toggle, branch | A branch picker with a read-only schedule synced from Org Data | ◐ Simulated | Never read. Decision needed: D-143 |
-| F-4.6: Agent display | Option | User, custom or hide, with custom profiles | ◐ Simulated | Saved, never read |
-| F-4.7: Out-of-office reply, routing and 30 second fall-through | Rule | Reply after hours and move down the list | ○ Not built | Stored, never read (G4-WEB-21). Decision needed: D-133 |
-| F-4.8: Custom days, times and timezone | Settings | Editable hours | ○ Not built | Decision needed: D-143 |
+| F-4.1: Website Templates Table | Table | Plain-text columns (`NAME`, `SHORTCUT`, `CATEGORY`, `CHANNEL`, `MESSAGE`, `LAST MODIFIED`) with bulk delete & search | ● Works | Filtered by active Website channel + search query |
+| F-4.2: **WebsiteTemplateDrawer** | Drawer | Name, Slash Shortcut (`/welcome`, `/book`), Category, Channel scope (`All Website Channels` or specific channel), Message Body with `{ } Insert Variable`, and live Website chat widget preview | ● Works | Uses `DocumentSelectFieldsModal`; never opens WhatsApp Template approval/Meta fields |
 
 #### 3. Worked example
-Priya sets up the priority order.
+Priya creates a reusable booking link reply for Website chat.
 
 | # | Situation | What the user does | Result |
 | :--- | :--- | :--- | :--- |
-| 1 | Sequential priority is chosen | Drags Dr. Anita Rao to the top | **She becomes Priority 1 (First Responder) and the order is saved** |
-| 2 | A visitor chats | Sends a message | **No one is alerted. The order is not used** |
+| 1 | On **Website → Templates** | Clicks **+ New Template** | **`WebsiteTemplateDrawer` opens instead of the WhatsApp Template drawer** |
+| 2 | Fills Name, `/book`, and body with `{{portal_url}}` | Clicks **Save Template** | **The template appears in the Website Templates table and previews in the Website widget card** |
 
 #### 4. Jobs to be done
 | # | User | Job to be done |
 | :--- | :--- | :--- |
-| F-4-J1 | Practice Admin | When setting escalation order, I want to drag people into priority, so that the hierarchy is simple to manage. |
-| F-4-J2 | Practice Manager | When visitors chat after closing, I want working hours applied, so that expectations are realistic. |
+| F-4-J1 | Care Coordinator | When replying in Website live chat, I want dedicated Website Templates with slash shortcuts, so that I do not see WhatsApp Meta approval fields. |
 
 #### 5. Acceptance criteria
 | # | Criteria |
 | :--- | :--- |
-| F-4-1 | **Given** Sequential priority, **then** a numbered drag list is shown with no arrows and its order is saved. |
-| F-4-2 | **Given** working hours are on and a visitor chats after hours, **then** no out-of-office reply is sent. |
-
-### F-5: Design, embed code and top bar
-
-#### 1. What it does
-The first section sets theme colour and mode, bot name, a remove signature option and one of six positions. The last section shows a copyable script snippet. In the top bar there is the settings cog and no New Group. The **Test Widget Chat** button of the earlier PRD does not exist: the simulator opens from the "(dev)" link and the in-drawer test form.
-
-#### 2. What it includes
-| Item | Type | What it does (as built) | Status | Notes |
-| :--- | :--- | :--- | :--- | :--- |
-| F-5.1: Settings cog | Button | Opens **Website Widget Settings** | ● Works | |
-| F-5.2: Design and position | Fields | Theme colour and mode, bot name, remove signature, six position presets | ● Works | |
-| F-5.3: Embed code | Snippet | A copyable script | ◐ Simulated | No hosted widget is traced |
-| F-5.4: Test Widget Chat | Button | Top bar button for the simulator | ○ Not built | Only a "(dev)" link and the in-drawer form. Decision needed: D-143 |
-| F-5.5: Test Website Chat drawer | Drawer | Runs the visitor simulator | ◐ Simulated | See F-2 |
-| F-5.6: New Group hidden | Rule | No New Group on Website | ● Works | |
-
-#### 3. Worked example
-Priya changes the look.
-
-| # | Situation | What the user does | Result |
-| :--- | :--- | :--- | :--- |
-| 1 | Drawer is open | Changes the bot name and picks a bottom left position | **The values are saved as she edits** |
-| 2 | She looks for Test Widget Chat | Checks the top bar | **Only the settings cog is there** |
-
-#### 4. Jobs to be done
-| # | User | Job to be done |
-| :--- | :--- | :--- |
-| F-5-J1 | Practice Admin | When the widget goes on our site, I want to set its look and copy its code, so that it matches our brand. |
-
-#### 5. Acceptance criteria
-| # | Criteria |
-| :--- | :--- |
-| F-5-1 | **Given** the Website channel, **then** the top bar has the settings cog and no New Group or Test Widget Chat button. |
-| F-5-2 | **Given** the settings drawer, **then** it has five sections: design, pre-chat form, first responder, responsible settings and embed code. |
+| F-4-1 | **Given** **Website → Templates**, **when** clicking `+ New Template` or a template row, **then** `WebsiteTemplateDrawer` opens (never the WhatsApp Template drawer). |
 
 ## 3. Comprehensive Summary
 
 ### 3.1 Feature Request Summary
 | ID | Feature | Sub-features | Build status | One-line summary |
 | :--- | :--- | :--- | :--- | :--- |
-| F-1 | Website threads | F-1.1 – F-1.7 | ◐ / ● / ○ | One sample thread; no presence, takeover or resolve. |
-| F-2 | Answer from mapped stage | F-2.1 – F-2.7 | ◐ / ○ | Simulator only; no escalation or appointment. |
-| F-3 | Pre-chat form and contacts | F-3.1 – F-3.8 | ● / ◐ | Mapping works; matching is by name alone. |
-| F-4 | First responder and routing | F-4.1 – F-4.8 | ● / ◐ / ○ | Settings saved but never applied. |
-| F-5 | Design, embed and top bar | F-5.1 – F-5.6 | ● / ◐ / ○ | Design saves; no Test Widget Chat button. |
+| F-1 | Multi-channel & Inbox | F-1.1 – F-1.5 | ● / ◐ / ○ | Channel dropdown + Inbox/Agent/Templates modes; live visitor telemetry not built. |
+| F-2 | Website Channel Drawer | F-2.1 – F-2.8 | ● / ◐ | 7-section setup (Name, Appearance, Position, Pre-chat, Team Members, Auto Welcome, Script + 1 Allowed website) with scrollable Widget/Launcher preview. |
+| F-3 | Website Agent Rules | F-3.1 – F-3.4 | ● / ◐ | Single-channel rules with handoff user pickers restricted to channel-assigned team members. |
+| F-4 | Website Templates | F-4.1 – F-4.2 | ● Works | Dedicated plain-text table and `WebsiteTemplateDrawer` with slash shortcuts and widget preview. |
 
 ### 3.2 Jobs to be Done
 | # | User | Job to be done | Feature(s) |
 | :--- | :--- | :--- | :--- |
-| 1 | Care Coordinator | See the visitor's page and question as they chat | F-1 |
-| 2 | Patient | Get an answer for the service I chose | F-2 |
-| 3 | Practice Admin | Have the mapped stage prompt used | F-2 |
-| 4 | Practice Manager | Map a requirement to entity, workflow and stage | F-3 |
-| 5 | Front-desk Staff | Put new website contacts in a category | F-3 |
-| 6 | Practice Admin | Set escalation order by dragging | F-4 |
-| 7 | Practice Manager | Apply working hours after closing | F-4 |
-| 8 | Practice Admin | Set the widget look and copy its code | F-5 |
+| 1 | Care Coordinator | Switch Website channels and view visitor conversations in Inbox | F-1 |
+| 2 | Practice Admin | Configure Website Channel appearance, team avatars, welcome delay, and 1 allowed website | F-2 |
+| 3 | Practice Manager | Bind Website Agent rules to a single channel with channel-scoped handoff members | F-3 |
+| 4 | Care Coordinator | Create and reuse Website quick-reply templates with slash shortcuts | F-4 |
 
 ## 4. Roles and access (as built)
 
 | Who | Can do | Is blocked from |
 | :--- | :--- | :--- |
-| Any signed-in user | Read website threads, open and change widget settings, run the simulator | Nothing |
+| Any signed-in user | Read website threads, create/edit Website Channels, configure Website Agent rules, manage Website Templates | Nothing |
 | Signed-out visitor | Nothing (sent to sign-in) | Everything |
 
-The earlier PRD named triage staff, front desk and administrators and did not say who edits widget settings. Decision needed: D-18.
+Decision needed: D-18.
 
 ## 5. Metrics and definitions
 
-The unread badge is the only figure here. It counts unread inbound messages on the thread and clears on open. No other metric is shown.
+The unread badge counts unread inbound messages on the thread and clears on open. No other metric is shown.
 
 ## 6. Cross-module journeys this module appears in
 
 | Journey | Step | What happens as built |
 | :--- | :--- | :--- |
-| Web form → Client → Process → Task (and website chat widget → Client → Process) | Visitor sends the first message | Only the simulator exists. A client is matched by phone, email or name alone. A contact is created even when Auto Create is off, with a placeholder phone and a `CL-SIM-<time>` id. |
-| | Requirement to workflow and stage | The mapped stage sets the reply and the activity label. The contact is not enrolled in the process. |
-| | The bot moves the visitor to a new stage | The test drawer creates or updates a Process call-log row that shows in the Process List only. |
-| | Widget conversation to an appointment | Not connected. No appointment is created. |
-| | Visitor chat to inbox | Messages appear in the Website channel. |
-| | Escalation and out-of-hours routing | Not connected. Settings are stored but never read. |
-
-Full journey: see Journeys page.
+| Website Channel → Team → Agent | Admin adds team members in Channel **5. Team Members** | Only those added team members appear in **Website Agent → Handoff Conditions** for that channel and in the widget's **We are online** strip. |
+| Website Chat → Client → Process | Visitor chats via simulator | Matches or creates a session contact (`CL-SIM-<time>`); no live appointment or workflow enrollment is created. |
 
 ## 7. Open decisions
 
 | ID | Decision | Affects |
 | :--- | :--- | :--- |
-| D-140 | Where does Resolve live and does status apply to every channel? | F-1.7 |
-| D-133 | What is the runtime for first responder, transfer phrases, routing modes and out-of-office text? | F-2.6, F-4.1, F-4.7 |
-| D-22 | What single rule matches a visitor to a client, and what happens when Auto Create Contact is off? | F-3.6, F-3.7 |
-| D-143 | Are working hours branch-synced and read-only or custom, and where does Test Widget Chat live? | F-4.5, F-4.8, F-5.4 |
-| D-18 | Which roles may edit Website settings? | Roles |
+| D-140 | Where does Resolve live and does status apply to every channel? | F-1.5 |
+| D-133 | What is the runtime for First Responder and AI-to-human handoff? | F-2.4, F-3.3 |
+| D-22 | What single rule matches a visitor to a client on live chat? | F-1, Cross-module |
+| D-18 | Which roles may edit Website Channel and Website Agent settings? | Roles |
 
 ## 8. Change log
 
 | Date | Change |
 | :--- | :--- |
+| 2026-11-28 | Updated PRD for multi-channel Website dropdown, **Inbox / Agent / Templates** tabs, 7-section **WebsiteChannelDrawer** (Name & Headline, Appearance & Profile Photo, Position, Pre-chat timing, standalone **Team Members** with custom avatars & online strip, standalone **Auto Welcome Message** with delay & Launcher callout, and 1-website-only **Allowed website** restriction), single-channel **Website Agent** rules with channel-scoped handoff members, and dedicated **Website Templates**. |
 | 2026-11-14 | Rewritten to describe the prototype as built. Added status marks, roles, metrics, journeys and decisions. |
 | 2026-11-12 | Added Process Entity, Workflow Name and Stage mapping and Contact Category. |
 | 2026-11-10 | First version. |
