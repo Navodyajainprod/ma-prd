@@ -6,7 +6,7 @@ route: "/automation"
 status: "In Review"
 build_status: "Partly simulated"
 created_date: "2026-11-10"
-last_updated: "2026-11-27"
+last_updated: "2026-12-02"
 ---
 
 | Product | CLIENT |
@@ -15,7 +15,7 @@ last_updated: "2026-11-27"
 | Status | In Review |
 | Build status | Partly simulated |
 | Created | 2026-11-10 |
-| Last updated | 2026-11-27 |
+| Last updated | 2026-12-02 |
 
 ## At a glance
 
@@ -24,7 +24,7 @@ last_updated: "2026-11-27"
 | **What it is** | Visual event-driven rule engine and Flow Builder (`FlowBuilderTab.tsx` inside `AddAutomationDrawer.tsx`, `StepDetailDrawer.tsx`, `StepParametersFields.tsx`, and `ruleEngine.ts`) connecting Process, Client, Appointment, Invoice, Call, and Task lifecycle triggers to Logic, CRM Entity, Task, Billing, Template Messaging, Assignment, and Webhook nodes. |
 | **Who uses it** | Practice Admin (monitors rules, KPI capsules, and health) and Care Coordinator (authors and maintains multi-step flows). Stage automations created on **Workflows** share the same rule store. |
 | **Where you start it** | The route `/automation` (under `CUSTOMIZATIONS`) or a deep link; there is no sidebar link yet (`D-08`). Stage automations authored in **Workflows** also appear here. |
-| **Where the result goes** | Updates stages (`Processes`, `Appointment`, `Invoice`), creates Contacts, Appointments, Processes, Duplicated Processes, Tasks (with Studio Deliverables), idempotent Invoices, token-merged Documents, field mutations, staff assignments, template dispatches, and webhook payloads, with `StageMove` and activity audit entries. |
+| **Where the result goes** | Updates stages (`Processes`, `Appointment`, `Invoice`), creates Contacts, Appointments, Processes, Duplicated Processes, Tasks (with Checklists & Resources), idempotent Invoices, token-merged Documents, field mutations, staff assignments, template dispatches, in-app push notifications, and webhook payloads, with `StageMove` and activity audit entries. |
 | **How real is it** | 5 features work, 4 are partly simulated, 0 are not built. See the legend below. |
 
 **Build-status legend used on every row of this PRD**
@@ -40,7 +40,7 @@ last_updated: "2026-11-27"
 | Related product | Feature / change | How it shows up in this product | Link |
 | :--- | :--- | :--- | :--- |
 | Client (Workflows) | Workflow Designer & Stage Entry | Shares the unified Visual Flow Builder (`FlowBuilderTab`), step parameter drawer (`StepDetailDrawer`), and stage movement timeline across entity workflows and Global Automations. | [View Workflows](/client/workflows) |
-| Client (Tasks) | Tasks Queue & Deliverables (`Tasks by me` / `My Tasks`) | `tasksStore.ts` emits `task.created` and `task.updated` events to `eventBus` for **Task** triggers; **Create Task** (`create_task`) mirrors `TaskQuickCreateDrawer` settings including `Mark as Important`, `Inherit from Previous Node` (`Team Member` / `Contact`) / `Choose Responsible`, `Choose Observers` / `Inherit from Previous Node`, relative schedule, recurrence, and reorderable multimedia Studio Deliverables. | [View Tasks](/client/tasks/tasks-by-me) |
+| Client (Tasks) | Tasks Queue & Deliverables (`Tasks by me` / `My Tasks`) | `tasksStore.ts` emits `task.created` and `task.updated` events to `eventBus` for **Task** triggers; **Create Task** (`create_task`) mirrors `TaskQuickCreateDrawer` settings including `Mark as Important`, `Inherit from Previous Node` (`Team Member` / `Contact`) / `Choose Responsible`, `Choose Observers` / `Inherit from Previous Node`, relative schedule, recurrence, direct `Resources & Files`, and multiple named checklists (`Checklists & Resources`). | [View Tasks](/client/tasks/tasks-by-me) |
 | Client (Chats) | Multi-Channel Templates & Integrations | **Send WhatsApp**, **Send SMS**, and **Send Email** nodes draw connected accounts and approved message templates directly from `Settings > Integrations` and `Chats > Template Builder`. | [View WhatsApp](/client/chat/whatsapp) |
 | Client (Invoices) | Billing Invoices & Appointments | Lifecycle events (`appointment.created/updated`, `invoice.created/updated`) fire Global Automation rules; **Generate Invoice**, **Generate Document**, **Create Appointment**, **Send Payment**, and **Send Invoice** update billing and calendar state idempotently. | [View Invoices](/client/invoices) |
 | Client (Appointments) | Events and stage moves | `appointment.created` / `appointment.updated` triggers and **Create Appointment** / **Update to stage** nodes read and update appointment records and stages. | [View Appointments](/client/appointments/list) |
@@ -55,7 +55,7 @@ Practice Admin opens `/automation` and sees four clickable KPI capsules (`TOTAL 
 
 ### What is real and what is not
 
-- **Real in the prototype:** the `/automation` registry with 4 clickable KPI capsules, search and filter presets, inline status toggle, delete with confirmation, scoped product rules, crystal-card Flow Builder (`FlowBuilderTab.tsx`) with locked trigger sidebar (`← Change Trigger`), double-click `StepDetailDrawer` (`onlyParameters`), Condition port-dot branching (`Case N` + `Else` without `empty-branch` boxes), Undo/Redo/Zoom/Fit/Hand Tool/`Tidy Up`, inline `[+]` edge insertion, cycle checking (`isStepAncestor`), all 6 trigger groups (`Process`, `Client`, `Appointment`, `Invoice`, `Call`, and `Task` `.created` / `.updated` + filters), `Create Contact` (replacing `Create Client`), `Duplicate Process`, `Create Task` (mirrored parameter drawer with `Inherit Assignee Type`, `Choose Responsible`, `Mark as Important`, `Choose Observers`, and Studio Deliverables), `Generate Invoice` (idempotent), `Generate Document` (entity-scoped), `Send Payment` / `Send Invoice`, Template-Only `Send WhatsApp` / `Send SMS` / `Send Email`, `Field Update`, `Assign Responsible` (`MultiSelectDropdown` + `Round Robin` / `Random`), `Webhook` with URL preview, `Update to stage` (`End current process before moving`), and `ruleEngine.ts` idempotency (`${recordId}:${rule.id}:${event.id}`), loop guard (`MAX_CHAIN_DEPTH = 10`), and entity target validation.
+- **Real in the prototype:** the `/automation` registry with 4 clickable KPI capsules, search and filter presets, inline status toggle, delete with confirmation, scoped product rules, crystal-card Flow Builder (`FlowBuilderTab.tsx`) with locked trigger sidebar (`← Change Trigger`), double-click `StepDetailDrawer` (`onlyParameters`), Condition port-dot branching (`Case N` + `Else` without `empty-branch` boxes), Undo/Redo/Zoom/Fit/Hand Tool/`Tidy Up`, inline `[+]` edge insertion, cycle checking (`isStepAncestor`), all 6 trigger groups (`Process`, `Client`, `Appointment`, `Invoice`, `Call`, and `Task` `.created` / `.updated` + filters), `Create Contact` (replacing `Create Client`), `Duplicate Process`, `Create Task` (mirrored parameter drawer with `Inherit Assignee Type`, `Choose Responsible`, `Mark as Important`, `Choose Observers`, and `Checklists & Resources`), `Generate Invoice` (idempotent), `Generate Document` (entity-scoped), `Send Payment` / `Send Invoice`, `Send WhatsApp` / `Send SMS` / `Send Email` (with `Select Sender` & template pickers), `Send App Notification` (`send-app-notification`), `Field Update`, `Assign Responsible` (`MultiSelectDropdown` + `Round Robin` / `Random`), `Webhook` with URL preview, `Update to stage` (`End current process before moving`), and `ruleEngine.ts` idempotency (`${recordId}:${rule.id}:${event.id}`), loop guard (`MAX_CHAIN_DEPTH = 10`), and entity target validation.
 - **Simulated:** `Runs this week` capsule semantics (`D-99`), browser-simulated `Wait / Delay` timers and `Parallel Branches` concurrency (`D-110`), check-in rule persistence on reload (`D-113`), and unimplemented action runners in `ruleEngine.ts` such as `Create Task` (`D-110`).
 - **Not built:** a dedicated sidebar item under `CUSTOMIZATIONS` (`D-08`), a rule execution audit log drawer with per-run count/success rate columns (`D-99`), role-based access gating on `/automation` (`D-17`), and Draft rule save toggle (`D-113`).
 
@@ -270,7 +270,9 @@ Creates structured, deliverable-driven CRM tasks synchronized parameter-for-para
 - **Schedule Card (Relative Offset Only):** Configures **Deadline Offset** (`number` + `Hours` / `Days` / `Weeks`) and **Target Time** (`<input type="time">`); the `Fixed Date` toggle is removed.
 - **Repeat (Recurrence) Card:** Toggle enabling recurring task creation with `Every <N> <Days|Weeks|Months|Years>`, `End Recurrence` (`never` / `count` / `date`), and `Skip weekends`.
 - **Observers Card (`Observer Source` Dropdown):** Offers **`Choose Observers`** (replacing `"Custom"`) and **`Inherit from Previous Node`**. When `Choose Observers` is selected, provides `Role` filter, multi-select `Select Observer Members`, and **Observer Strategy** (`Round Robin` or `Assign All Selected`).
-- **Task Studio Deliverables Card:** Add (`+ Add Deliverable`), reorder positions (**Up / Down** chevrons via `moveStudioItem`), mark deliverable importance, delete, and attach resources across all types: **`None`**, **`File`**, **`Image`**, **`Video`**, **`URL`**, and **`HTML Block`** (supporting `Direct Upload` up to 1MB via FileReader or `Online URL` with inline preview).
+- **Checklists & Resources Card (`studioChecklists`, `studioItems`, `taskAttachments`):** Replaces the legacy flat `Task studio deliverables` list with two structured capabilities:
+  - **Resources & Files (`taskAttachments`):** Attach files or reference documents directly to the created task via multi-file upload, displayed as removable file name/size chips.
+  - **Multiple Checklists (`studioChecklists` + `studioItems`):** Add one or more named checklists (`+ Add Checklist`, editable checklist title e.g. `Checklist #1`, item count badge, delete checklist), and add items inside each checklist (`+ Add Item`). Each checklist item supports title, importance star toggle (`Mark checklist item as important`), **Up / Down** reordering (`moveStudioItem`), delete, description, and resource attachments across all types: **`None`**, **`File`**, **`Image`**, **`Video`**, **`URL`**, and **`HTML Block`** (supporting `Direct Upload` up to 1MB via FileReader or `Online URL` with inline preview).
 
 #### 2. What it includes
 | Item | Type | What it does (as built) | Status | Notes |
@@ -280,23 +282,23 @@ Creates structured, deliverable-driven CRM tasks synchronized parameter-for-para
 | F-6.3: Mark as Important & Workflow Pipeline | Toggle, Select | Standalone `Mark as Important` switch (`isImportant`, replacing removed `Mark Required`) + bordered `Workflow Pipeline` selector (`DEFAULT_TASK_PROCESSES`) | ● Works | Synced with `TaskQuickCreateDrawer`; runtime `create_task` executor in `ruleEngine.ts` not yet wired (`D-110`) |
 | F-6.4: Schedule & Repeat Recurrence | Form Group | Bordered `Schedule` (`Deadline Offset` + `Target Time`, no `Fixed Date` toggle) + `Repeat (Recurrence)` card (`Every N`, `End Recurrence`, `Skip weekends`) | ● Works | Computes due timestamp relative to trigger execution |
 | F-6.5: Observers (`Observer Source`) | Dropdown | `Observer Source` dropdown (`Choose Observers` vs `Inherit from Previous Node`) + Role + MultiSelect + `Observer Strategy` (`Round Robin` / `Assign All Selected`) | ● Works | Attaches or rotates team observers on created task |
-| F-6.6: Task Studio Deliverables | Checklist | `+ Add Deliverable`, `ChevronUp` / `ChevronDown` reordering (`moveStudioItem`), importance toggle, and `None`/`File`/`Image`/`Video`/`URL`/`HTML Block` resources | ● Works | Persists ordered deliverable checklist and rich media/URL attachments |
+| F-6.6: Checklists & Resources | Checklist + Files | Direct `Resources & Files` (`taskAttachments`), `+ Add Checklist` with editable titles & item counts, per-checklist `+ Add Item`, `ChevronUp` / `ChevronDown` reordering (`moveStudioItem`), importance toggle, and `None`/`File`/`Image`/`Video`/`URL`/`HTML Block` item resources | ● Works | Replaces legacy flat `Task studio deliverables` list |
 
 #### 3. Worked example
 | # | Situation | What the user does | Result |
 | :--- | :--- | :--- | :--- |
-| 1 | Clinic configures pre-visit insurance check after Lead assignment | Configures `Assign Responsible` followed by `Create Task` with `Assignment Source = Inherit from Previous Node` (`Inherit Assignee Type = Team Member`), `Observer Source = Choose Observers` (`Round Robin`), `Mark as Important = On`, and 2 ordered Studio Deliverables | **Step saves inherited Team Member assignment, rotated observer, high-urgency Important flag, and ordered deliverables** |
+| 1 | Clinic configures pre-visit insurance check after Lead assignment | Configures `Assign Responsible` followed by `Create Task` with `Assignment Source = Inherit from Previous Node` (`Inherit Assignee Type = Team Member`), `Observer Source = Choose Observers` (`Round Robin`), `Mark as Important = On`, attached intake PDF under `Resources & Files`, and 2 named checklists under `Checklists & Resources` | **Step saves inherited Team Member assignment, rotated observer, high-urgency Important flag, attached task file, and multiple ordered checklists** |
 
 #### 4. Jobs to be done
 | # | User | Job to be done |
 | :--- | :--- | :--- |
-| F-6-J1 | Care Coordinator | When automating staff follow-up tasks, I want full parity with manual task creation including inherited assignees and reorderable deliverables, so that automated tasks match clinic handoff standards. |
+| F-6-J1 | Care Coordinator | When automating staff follow-up tasks, I want full parity with manual task creation including inherited assignees, direct file attachments, and multiple checklists, so that automated tasks match clinic handoff standards. |
 
 #### 5. Acceptance criteria
 | # | Criteria |
 | :--- | :--- |
 | F-6-1 | **Given** `Create Task` parameters in `StepDetailDrawer`, **when** rendered, **then** **Task Title** and **Task Description** share one bordered card with no `Important` star above Title and inline field pickers sit inside both containers. |
-| F-6-2 | **Given** **Task Responsible**, **Mark as Important**, and **Observers**, **when** configured, **then** **Assignment Source** defaults to `Inherit from Previous Node` with `Inherit Assignee Type` (`Team Member` / `Contact`) alongside `Choose Responsible`, **Mark as Important** replaces `Mark Required`, **Observers** uses `Choose Observers` / `Inherit from Previous Node`, **Schedule** omits `Fixed Date`, **Workflow Pipeline** has a border, and **Task Studio Deliverables** support up/down reordering and all 6 resource types. |
+| F-6-2 | **Given** **Task Responsible**, **Mark as Important**, **Observers**, and **Checklists & Resources**, **when** configured, **then** **Assignment Source** defaults to `Inherit from Previous Node` with `Inherit Assignee Type` (`Team Member` / `Contact`) alongside `Choose Responsible`, **Mark as Important** replaces `Mark Required`, **Observers** uses `Choose Observers` / `Inherit from Previous Node`, **Schedule** omits `Fixed Date`, **Workflow Pipeline** has a border, and **Checklists & Resources** supports direct `Resources & Files` attachments plus multiple named checklists with reorderable items and all 6 item resource types. |
 
 ### F-7: Records & Billing Nodes (`Generate Invoice`, `Generate Document`, `Send Payment`, `Send Invoice`)
 
@@ -331,36 +333,40 @@ Automates compliant financial and clinical paperwork inside flows:
 | F-7-1 | **Given** `generate_invoice` runs for an appointment that already has an `invoiceId`, **when** re-triggered, **then** it never produces a second duplicate invoice. |
 | F-7-2 | **Given** `generate_document` with a selected Entity and scope, **when** executed, **then** it filters templates strictly by Entity/scope and saves resolved output with tokens substituted. |
 
-### F-8: Template-Only Communication Nodes (`Send WhatsApp`, `Send SMS`, `Send Email`)
+### F-8: Communication Nodes (`Send WhatsApp`, `Send SMS`, `Send Email`, `Send App Notification`)
 
 #### 1. What it does
-Enforces compliant, clinic-approved messaging by standardizing all communication action nodes on **Connected Account** + **Pre-Approved Template** selection:
-- **Send WhatsApp (`whatsapp` / `send-whatsapp`, emerald orb):** Selects **Connected Account** from `getStoredWhatsAppNumbers()` and **Template** from `getStoredTemplates()` with read-only **Template Preview**. Legacy `Select Source` (`Template | Campaign`) and `Website Chat Notification Message` fields are removed.
-- **Send SMS (`sms` / `send-sms`, green orb):** Selects **Connected Account** from `getStoredPhoneNumbers()` (`telephonyAdminStore`) and **Template** from `getStoredSmsTemplates()` with read-only **Template Preview**. Legacy free-form message box and `Website Chat Notification Message` are removed.
-- **Send Email (`email` / `send-email`, pink orb):** Selects **Connected Account** from `getStoredMailboxAccounts()` (`mailboxStore`) and **Template** from `getStoredEmailTemplates()` with read-only **Subject** and **Body Preview**. Manual rich-text composer fields are removed.
-- **Runtime Behavior:** Resolves dynamic variables inside the selected template body/subject against the triggering contact/record context and dispatches the message strictly through the chosen connected WhatsApp, SMS, or Mailbox account.
+Standardizes compliant, clinic-approved messaging across template-based external channels and in-app push notifications:
+- **Send WhatsApp (`whatsapp` / `send-whatsapp`, emerald orb):** Selects **Connected Account** from `getStoredWhatsAppNumbers()`, **Select Sender** (required: `Client` default, or `Static Phone Number` which reveals a required `Phone Number` input), and **Template** from `getStoredTemplates()` with read-only **Template Preview**. Legacy `Select Source` (`Template | Campaign`) and `Website Chat Notification Message` fields are removed.
+- **Send SMS (`sms` / `send-sms`, green orb):** Selects **Connected Account** from `getStoredPhoneNumbers()` (`telephonyAdminStore`), **Select Sender** (required: `Client` default, or `Static Phone Number` which reveals a required `Phone Number` input), and **Template** from `getStoredSmsTemplates()` with read-only **Template Preview**. Legacy free-form message box and `Website Chat Notification Message` are removed.
+- **Send Email (`email` / `send-email`, pink orb):** Selects **Connected Account** from `getStoredMailboxAccounts()` (`mailboxStore`), **Select Sender** (required: `Client Email` default, or `Literal Email` which reveals a required `Email Address` input), and **Template** from `getStoredEmailTemplates()` with read-only **Subject** and **Body Preview**. Manual rich-text composer fields are removed.
+- **Send App Notification (`app_notification` / `send-app-notification`, indigo orb, `Bell`):** Sends an in-app push notification. Configures **Recipient** (required: `Client (Companion App)`, `Assigned Team Member`, or `All Care Team Members`), **Notification Title** (required text input with inline `<Sliders />` dynamic field token picker `{{...}}` and clear button), and **Notification Message** (required textarea with inline `<Sliders />` dynamic field token picker `{{...}}` and clear button). Canvas subtitle displays `appNotificationTitle` when set or `"Configure app notification"`.
+- **Runtime Behavior:** Resolves dynamic variables inside the selected template body/subject or notification title/message against the triggering contact/record context and dispatches through the chosen connected WhatsApp, SMS, Mailbox account, or in-app notification target.
 
 #### 2. What it includes
 | Item | Type | What it does (as built) | Status | Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| F-8.1: Send WhatsApp | Step | **Connected Account** (`getStoredWhatsAppNumbers()`) + **Template** (`getStoredTemplates()`) + read-only `Template Preview`; legacy `Select Source`, `Campaign`, and `Website Chat Notification Message` removed | ● Works | Resolves template tokens against triggering record |
-| F-8.2: Send SMS | Step | **Connected Account** (`getStoredPhoneNumbers()`) + **Template** (`getStoredSmsTemplates()`) + read-only `Template Preview`; legacy free-form SMS textarea and `Website Chat Notification Message` removed | ● Works | Dispatches via chosen connected SMS number |
-| F-8.3: Send Email | Step | **Connected Account** (`getStoredMailboxAccounts()`) + **Template** (`getStoredEmailTemplates()`) + read-only `Subject` & `Body Preview`; manual Email composer fields removed | ● Works | Dispatches via chosen connected Mailbox account |
+| F-8.1: Send WhatsApp | Step | **Connected Account** (`getStoredWhatsAppNumbers()`) + **Select Sender** (`Client` / `Static Phone Number`) + **Template** (`getStoredTemplates()`) + read-only `Template Preview`; legacy `Select Source`, `Campaign`, and `Website Chat Notification Message` removed | ● Works | Resolves template tokens against triggering record |
+| F-8.2: Send SMS | Step | **Connected Account** (`getStoredPhoneNumbers()`) + **Select Sender** (`Client` / `Static Phone Number`) + **Template** (`getStoredSmsTemplates()`) + read-only `Template Preview`; legacy free-form SMS textarea and `Website Chat Notification Message` removed | ● Works | Dispatches via chosen connected SMS number |
+| F-8.3: Send Email | Step | **Connected Account** (`getStoredMailboxAccounts()`) + **Select Sender** (`Client Email` / `Literal Email`) + **Template** (`getStoredEmailTemplates()`) + read-only `Subject` & `Body Preview`; manual Email composer fields removed | ● Works | Dispatches via chosen connected Mailbox account |
+| F-8.4: Send App Notification | Step | Indigo orb (`Bell`); **Recipient** (`Client (Companion App)`, `Assigned Team Member`, `All Care Team Members`), **Notification Title** + token picker, and **Notification Message** + token picker | ● Works | In-app push notification node in Communication category |
 
 #### 3. Worked example
 | # | Situation | What the user does | Result |
 | :--- | :--- | :--- | :--- |
-| 1 | Clinic configures appointment confirmation WhatsApp | Opens `Send WhatsApp`, chooses clinic number `+1 555-0199` under **Connected Account**, selects approved `Appointment Confirmation` template, inspects body preview | **Step saves cleanly with connected sender account and template ID, preventing ad-hoc unapproved WhatsApp copy** |
+| 1 | Clinic configures appointment confirmation WhatsApp | Opens `Send WhatsApp`, chooses clinic number `+1 555-0199` under **Connected Account**, keeps **Select Sender** as `Client`, selects approved `Appointment Confirmation` template, inspects body preview | **Step saves cleanly with connected sender account, recipient target, and template ID, preventing ad-hoc unapproved WhatsApp copy** |
+| 2 | Clinic sends an urgent reminder to the patient's Companion App | Adds `Send App Notification`, chooses `Client (Companion App)`, enters `"Reminder for {{client_name}}"` as Notification Title and `"Your session starts in 30 minutes."` as Notification Message | **Node saves with token-enabled push title/body and displays the title in the canvas subtitle** |
 
 #### 4. Jobs to be done
 | # | User | Job to be done |
 | :--- | :--- | :--- |
-| F-8-J1 | Practice Manager | When automating patient outreach over WhatsApp, SMS, and Email, I want staff restricted to approved templates sent from verified connected accounts, so that brand and compliance rules are always upheld. |
+| F-8-J1 | Practice Manager | When automating patient outreach over WhatsApp, SMS, Email, and Companion App notifications, I want staff restricted to approved templates or structured push notifications with explicit sender/recipient controls, so that brand and compliance rules are always upheld. |
 
 #### 5. Acceptance criteria
 | # | Criteria |
 | :--- | :--- |
-| F-8-1 | **Given** `Send WhatsApp`, `Send SMS`, or `Send Email` in `StepDetailDrawer`, **when** opened, **then** each displays required **Connected Account** and **Template** dropdowns with read-only preview and omits legacy campaign, free-form editors, and website chat notification inputs. |
+| F-8-1 | **Given** `Send WhatsApp`, `Send SMS`, or `Send Email` in `StepDetailDrawer`, **when** opened, **then** each displays required **Connected Account**, **Select Sender** (`Client`/`Static Phone Number` or `Client Email`/`Literal Email`), and **Template** dropdowns with read-only preview and omits legacy campaign, free-form editors, and website chat notification inputs. |
+| F-8-2 | **Given** `Send App Notification` in `StepDetailDrawer`, **when** configured, **then** it requires **Recipient** (`Client (Companion App)`, `Assigned Team Member`, `All Care Team Members`), **Notification Title**, and **Notification Message** with inline dynamic field token pickers. |
 
 ### F-9: Data, Assignment & Integration Nodes (`Field Update`, `Assign Responsible`, `Webhook`)
 
@@ -405,9 +411,9 @@ Modifies CRM attributes, distributes ownership across staff, and pushes structur
 | F-3 | Event Trigger Nodes (`Process`, `Client`, `Appointment`, `Invoice`, `Call`, `Task`) | F-3.1 – F-3.7 | ● / ◐ | Process, Client, Appointment, Invoice, Call, and Task `Created` / `Updated` triggers with entity, stage, and monitored-field filters. |
 | F-4 | Logic & Routing Nodes | F-4.1 – F-4.5 | ● / ◐ | Dot-branched Condition (`Case N` + `Else` without empty boxes), Wait/Delay, Update to stage (`End current process`), Parallel, and End. |
 | F-5 | Create CRM Entities (`Create Contact`, `Create Appointment`, `Create Process`, `Duplicate Process`) | F-5.1 – F-5.4 | ● | Replaces `Create Client` with `Create Contact` and adds relative `Create Appointment`, `Create Process`, and auto-copying `Duplicate Process`. |
-| F-6 | Create CRM Entity — `Create Task` | F-6.1 – F-6.6 | ● | Mirrors `TaskQuickCreateDrawer` with grouped Title/Description, Responsible (`Inherit from Previous Node` + `Inherit Assignee Type` / `Choose Responsible`), `Mark as Important`, `Choose Observers`, offset Schedule, and reorderable Studio Deliverables. |
+| F-6 | Create CRM Entity — `Create Task` | F-6.1 – F-6.6 | ● | Mirrors `TaskQuickCreateDrawer` with grouped Title/Description, Responsible (`Inherit from Previous Node` + `Inherit Assignee Type` / `Choose Responsible`), `Mark as Important`, `Choose Observers`, offset Schedule, and `Checklists & Resources` (file attachments + multiple checklists). |
 | F-7 | Records & Billing Nodes | F-7.1 – F-7.4 | ● | Idempotent `Generate Invoice`, scoped/entity-filtered `Generate Document`, `Send Payment`, and `Send Invoice`. |
-| F-8 | Template-Only Communication Nodes | F-8.1 – F-8.3 | ● | Connected Account + approved Template pickers with previews for `Send WhatsApp`, `Send SMS`, and `Send Email`. |
+| F-8 | Communication Nodes | F-8.1 – F-8.4 | ● | Connected Account, `Select Sender`, and approved Template pickers for `Send WhatsApp`, `Send SMS`, and `Send Email`, plus `Send App Notification` push node. |
 | F-9 | Data, Assignment & Integration Nodes | F-9.1 – F-9.3 | ● | Multi-block `Field Update`, `MultiSelectDropdown` `Assign Responsible` (`Round Robin` / `Random`), and variable-mapped `Webhook`. |
 
 ### 3.2 Jobs to be Done
@@ -418,9 +424,9 @@ Modifies CRM attributes, distributes ownership across staff, and pushes structur
 | 3 | Practice Admin | When connecting CRM modules, I want entity-specific Created and Updated triggers with inline field and stage filters, so that automations only run on qualifying events. | F-3 |
 | 4 | Practice Admin | When designing conditional routing, timing delays, and stage transitions, I want direct dot-to-node branching, crisp condition builders, and cross-entity stage updates, so that flows log and cascade cleanly. | F-4 |
 | 5 | Care Coordinator | When onboarding leads or spawning parallel care tracks, I want automations to create contacts, appointments, and duplicated processes, so that staff avoid redundant manual data re-mapping. | F-5 |
-| 6 | Care Coordinator | When automating staff follow-up tasks, I want full parity with manual task creation including inherited assignees and reorderable deliverables, so that automated tasks match clinic handoff standards. | F-6 |
+| 6 | Care Coordinator | When automating staff follow-up tasks, I want full parity with manual task creation including inherited assignees, direct file attachments, and multiple checklists, so that automated tasks match clinic handoff standards. | F-6 |
 | 7 | Billing Specialist | When encounters finish or appointments book, I want idempotent invoice creation, token-merged PDFs, and automated payment link delivery, so that duplicate charges never occur. | F-7 |
-| 8 | Practice Manager | When automating patient outreach over WhatsApp, SMS, and Email, I want staff restricted to approved templates sent from verified connected accounts, so that brand and compliance rules are always upheld. | F-8 |
+| 8 | Practice Manager | When automating patient outreach over WhatsApp, SMS, Email, and Companion App notifications, I want staff restricted to approved templates or structured push notifications with explicit sender/recipient controls, so that brand and compliance rules are always upheld. | F-8 |
 | 9 | Practice Manager | When orchestrating team handoffs and external webhooks, I want searchable multi-select staff pickers, Round Robin/Random routing, field updates, and variable-mapped webhooks, so that external systems and staff stay synchronized. | F-9 |
 
 ## 4. Roles and access (as built)
@@ -461,6 +467,7 @@ Global Automations react across the appointment, client/contact, process, task, 
 
 | Date | Change |
 | :--- | :--- |
+| 2026-12-02 | Added **Send App Notification** (`send-app-notification` / `app_notification`) node in Communication with Recipient (`Client (Companion App)`, `Assigned Team Member`, `All Care Team Members`) and token-enabled Notification Title & Message; added **Select Sender** (`Client` vs `Static Phone Number` for WhatsApp/SMS; `Client Email` vs `Literal Email` for Email) to communication nodes; upgraded **Create Task** section 8 from flat `Task studio deliverables` to **Checklists & Resources** with direct `Resources & Files` (`taskAttachments`) and multiple named checklists (`+ Add Checklist`, `+ Add Item`). |
 | 2026-11-27 | Added **Task** triggers (`task.created`, `task.updated` emitted by `tasksStore.ts`, matched in `ruleEngine.ts` and `validateRuleEntityTarget`); updated `Create Task` so `Assignment Source` defaults to `Inherit from Previous Node` with `Inherit Assignee Type` (`Team Member` / `Contact`) alongside `Choose Responsible`, replaced `Mark Required` with `Mark as Important`, and renamed `Custom` observers to `Choose Observers`. |
 | 2026-11-27 | Updated for Crystal Node Cards, locked Trigger navigation (`← Change Trigger`), double-click `StepDetailDrawer`, dot-branched Condition cards, `Create Contact` (replacing `Create Client`), `Duplicate Process`, `Create Task` full `TaskQuickCreateDrawer` parity, `Send Payment` / `Send Invoice`, Template-only `Send WhatsApp`/`SMS`/`Email`, `Assign Responsible` (`MultiSelectDropdown`, `Round Robin`/`Random`), `Update to stage` `End current process` switch, and `ruleEngine.ts` safeguards. |
 | 2026-11-14 | Added every node and trigger of the rule builder in detail, as built. |

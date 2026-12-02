@@ -7,7 +7,7 @@ route: "/chats?channel=website"
 status: "In Review"
 build_status: "Partly simulated"
 created_date: "2026-11-10"
-last_updated: "2026-11-28"
+last_updated: "2026-12-02"
 ---
 
 | Product | CLIENT |
@@ -17,7 +17,7 @@ last_updated: "2026-11-28"
 | Status | In Review |
 | Build status | Partly simulated |
 | Created | 2026-11-10 |
-| Last updated | 2026-11-28 |
+| Last updated | 2026-12-02 |
 
 ## At a glance
 
@@ -50,11 +50,11 @@ last_updated: "2026-11-28"
 
 ### The story in one minute
 
-Priya Nair switches the Chats channel picker to **Website**. In the top bar she sees the active **Website Channel dropdown** (`Main Clinic Website`, `Patient Intake Portal`, plus **+ Add channel**) alongside **Inbox**, **Agent**, and **Templates**. She opens **Edit Website Channel** and walks through the 7 vertically stacked sections while watching the sticky **Live Preview** (**Widget** and **Launcher** modes): she sets the channel name and headline, uploads a chatbot profile picture (which appears in the chat header and the minimized Auto Welcome callout while the launcher button stays an icon), chooses bottom-right position, sets the Pre-chat Form to show after the customer's first message, assigns team members with custom photos and turns on **Show available online team members**, configures the **Auto Welcome Message** delay, and restricts **Allowed website** to 1 domain (`0/1` or `1/1`). In **Agent**, every Website Agent rule binds to a single Website Channel and its handoff assignee picker lists only team members added to that channel. In **Templates**, she creates reusable slash-shortcut quick replies (`/welcome`, `/book`) in the dedicated **Website Template** drawer.
+Priya Nair switches the Chats channel picker to **Website**. In the top bar she sees the active **Website Channel dropdown** (`Main Clinic Website`, `Patient Intake Portal`, plus **+ Add channel**) alongside **Inbox**, **Agent**, and **Templates**. She opens **Edit Website Channel** and walks through the 7 vertically stacked sections while watching the sticky **Live Preview** (**Widget** and **Launcher** modes): she sets the channel name and headline, uploads a chatbot profile picture (which appears in the gradient chat header and the minimized Auto Welcome callout while the launcher button stays an icon), chooses bottom-right position, sets the Pre-chat Form to show after the customer's first message, assigns team members (each auto-assigned one of 2 default portrait avatars with optional custom upload/reset and a **Display name** public alias to hide internal staff names) and turns on **Show available online team members**, configures the **Auto Welcome Message** delay, and restricts **Allowed website** to 1 domain (`0/1` or `1/1`). In **Agent**, every Website Agent rule binds to a single Website Channel and its handoff assignee picker lists only team members added to that channel. In **Templates**, she creates reusable slash-shortcut quick replies (`/welcome`, `/book`) in the dedicated **Website Template** drawer.
 
 ### What is real and what is not
 
-- **Real in the prototype (`localStorage`):** Multiple Website Channels (`useWebsiteChannels`), 7-section channel configuration (`Name`, `Appearance & Chatbot Profile`, `Position`, `Pre-chat Form & Routing`, `Team Members`, `Auto Welcome Message`, `Installation & Embed Script`), 1-website restriction per channel, team member assignment + base64 photo upload, online members preview card, scrollable Widget/Launcher live preview, single-channel Website Agent rules, channel-scoped handoff member lists, and Website Templates with merge variable picker.
+- **Real in the prototype (`localStorage`):** Multiple Website Channels (`useWebsiteChannels`), 7-section channel configuration (`Name`, `Appearance & Chatbot Profile`, `Position`, `Pre-chat Form & Routing`, `Team Members`, `Auto Welcome Message`, `Installation & Embed Script`), 1-website restriction per channel, team member assignment with 2 default preset portrait avatars + custom base64 upload/reset + **Display name** public alias, `"Our team is ready to help"` online members preview card, redesigned `308px` rounded Widget/Launcher live preview (gradient header, speech-tail welcome bubble, pill composer footer), single-channel Website Agent rules, channel-scoped handoff member lists, and Website Templates with merge variable picker.
 - **Simulated:** Embedded `<script data-key="wk_...">` loading on external sites, visitor presence/IP telemetry, automatic delayed pop-up timing on a live storefront, and live AI/human handoff execution.
 - **Not built:** Live hosted CDN widget runtime, real-time visitor co-browsing/IP geo lookup, and server-side webhook delivery.
 
@@ -113,23 +113,23 @@ Creating or editing a Website Channel opens **WebsiteChannelDrawer** with 7 vert
 | F-2.2: **2. Appearance & Chatbot Profile** | Controls | Chatbot profile image upload (falls back to initials), Primary color presets + hex picker, Theme mode (`Light`/`Dark`), Launcher icon rich library dropdown, and `Hide MantraAssist signature` | ● Works | Launcher button always displays the chosen launcher icon; uploaded bot photo renders in chat header & auto-welcome callout |
 | F-2.3: **3. Position** | Grid | Six screen anchor presets (`top-left`, `top-center`, `top-right`, `bottom-left`, `bottom-center`, `bottom-right`) | ● Works | Anchors both Widget card and Launcher button in Live Preview |
 | F-2.4: **4. Pre-chat Form & Routing** | Form + Select | Toggle `Collect visitor details before chat`, fields (`Full Name`, `Email`, `Phone`, `Requirement`), **`Show form`** timing (`Wait for customer's first message` / `Before the chat starts`), and **`First responder`** (`AI Agent` / `Human Team Member`) | ● Works | Live Preview reflects form timing (`after_first_message` vs `before_chat`) |
-| F-2.5: **5. Team Members** | Multi-select + Cards | Assign org team members (`agentQueue`), upload/clear custom photo per member (`customProfiles`), and toggle **`Show available online team members`** | ● Works | Renders `"We are online / and ready to help!"` with circular avatars, green status dots, and first names in Widget preview |
+| F-2.5: **5. Team Members** | Multi-select + Cards | Assign org team members (`agentQueue`, dropdown shows name + role/email without inline avatars); per-member cards provide **2 default preset portrait avatars** (auto-assigned round-robin), **Upload / Change** custom photo, **Reset** to default avatar, **Display name** input (`Public alias (default: <realName>)` to mask real staff names), and **`Show available online team members`** toggle | ● Works | When enabled and `agentQueue.length > 0`, Widget preview renders `"Our team is ready to help"` with up to 4 circular avatars, emerald online dots, and public display name (full alias if set, or first name) |
 | F-2.6: **6. Auto Welcome Message** | Textarea + Select | Editable **Welcome message** and **Show delay** (`Show immediately`, `After 3s`, `After 5s`, `After 10s`, `After 30s`) | ● Works | Displayed in minimized **Launcher** preview as a speech-callout bubble with bot photo, name, and text pointing to the launcher icon |
 | F-2.7: **7. Installation & Embed Script** | Snippet + Input | Copyable `<script>` embed snippet (`wk_...`) and **Allowed website** restriction capped at **1 website per channel** (`0/1` or `1/1`) | ◐ Simulated | Enforces max 1 website URL in UI and store; no live hosted script server |
-| F-2.8: **Live Preview** | Viewport | **Widget and Launcher** toggle, constrained scrollable widget body (`4px` `.scrollbar-thin-clean` scrollbar), pinned header & composer | ● Works | Allows scrolling through online team strip, messages, and all pre-chat fields |
+| F-2.8: **Live Preview** | Viewport | **Widget and Launcher** toggle; redesigned `308px` `rounded-[22px]` Widget card (`Light`/`Dark`) with `themeColor` gradient header + radial highlight + online status dot on bot avatar + stacked header avatars (up to 3) + circular close button, subtle gradient body, speech-tail bot welcome bubble, `rounded-2xl` pre-chat form card, and pinned **pill-shaped (`rounded-full`) composer footer** (`"Write a message..."` + circular Send button + `"Powered by MantraAssist"`) | ● Works | Constrained scrollable widget body (`4px` `.scrollbar-thin-clean` scrollbar); fallback header subtitle `"Online · Typically replies in minutes"` |
 
 #### 3. Worked example
 Priya configures a new Website Channel.
 
 | # | Situation | What the user does | Result |
 | :--- | :--- | :--- | :--- |
-| 1 | Section 5 Team Members | Selects 2 team members, uploads avatars, and enables **Show available online team members** | **Live Preview shows "We are online" with their circular photos and first names** |
+| 1 | Section 5 Team Members | Selects 2 team members, picks a preset or uploads a custom avatar, sets a public **Display name** alias (e.g. `"Care Desk"`), and enables **Show available online team members** | **Live Preview shows `"Our team is ready to help"` with their circular portraits, online dots, and public display aliases instead of internal names** |
 | 2 | Section 7 Installation | Adds `https://clinic.com` to **Allowed website** | **Counter shows `1/1` and adding a second website is blocked until removed** |
 
 #### 4. Jobs to be done
 | # | User | Job to be done |
 | :--- | :--- | :--- |
-| F-2-J1 | Practice Admin | When setting up a Website Channel, I want to configure branding, team avatars, welcome delay, and the allowed website in one drawer with live preview, so that the widget matches our site. |
+| F-2-J1 | Practice Admin | When setting up a Website Channel, I want to configure branding, preset/custom team avatars, public display aliases, welcome delay, and the allowed website in one drawer with live preview, so that the widget matches our site and protects staff privacy. |
 
 #### 5. Acceptance criteria
 | # | Criteria |
@@ -137,6 +137,7 @@ Priya configures a new Website Channel.
 | F-2-1 | **Given** `WebsiteChannelDrawer`, **then** it displays 7 vertically stacked sections (`Name`, `Appearance & Chatbot Profile`, `Position`, `Pre-chat Form & Routing`, `Team Members`, `Auto Welcome Message`, `Installation & Embed Script`). |
 | F-2-2 | **Given** 1 website is already added under **Allowed website**, **then** the user cannot add a second website without removing the existing one (`1/1`). |
 | F-2-3 | **Given** the minimized **Launcher** preview, **then** the launcher button shows only the selected icon while the adjacent welcome bubble displays the uploaded chatbot image, channel name, and welcome message. |
+| F-2-4 | **Given** team members added in **5. Team Members**, **when** no custom photo is uploaded, **then** one of the 2 default preset portrait avatars is used (with `Reset` available for custom uploads), and setting a **Display name** alias replaces the member's real name in the redesigned Widget Live Preview. |
 
 ### F-3: Website Agent rules (single-channel and channel-scoped handoffs)
 
@@ -205,7 +206,7 @@ Priya creates a reusable booking link reply for Website chat.
 | ID | Feature | Sub-features | Build status | One-line summary |
 | :--- | :--- | :--- | :--- | :--- |
 | F-1 | Multi-channel & Inbox | F-1.1 – F-1.5 | ● / ◐ / ○ | Channel dropdown + Inbox/Agent/Templates modes; live visitor telemetry not built. |
-| F-2 | Website Channel Drawer | F-2.1 – F-2.8 | ● / ◐ | 7-section setup (Name, Appearance, Position, Pre-chat, Team Members, Auto Welcome, Script + 1 Allowed website) with scrollable Widget/Launcher preview. |
+| F-2 | Website Channel Drawer | F-2.1 – F-2.8 | ● / ◐ | 7-section setup (Name, Appearance, Position, Pre-chat, Team Members with preset/custom avatars & public Display name aliases, Auto Welcome, Script + 1 Allowed website) with redesigned gradient-header & pill-composer Widget/Launcher preview. |
 | F-3 | Website Agent Rules | F-3.1 – F-3.4 | ● / ◐ | Single-channel rules with handoff user pickers restricted to channel-assigned team members. |
 | F-4 | Website Templates | F-4.1 – F-4.2 | ● Works | Dedicated plain-text table and `WebsiteTemplateDrawer` with slash shortcuts and widget preview. |
 
@@ -213,7 +214,7 @@ Priya creates a reusable booking link reply for Website chat.
 | # | User | Job to be done | Feature(s) |
 | :--- | :--- | :--- | :--- |
 | 1 | Care Coordinator | Switch Website channels and view visitor conversations in Inbox | F-1 |
-| 2 | Practice Admin | Configure Website Channel appearance, team avatars, welcome delay, and 1 allowed website | F-2 |
+| 2 | Practice Admin | Configure Website Channel appearance, preset/custom team avatars, public display aliases, welcome delay, and 1 allowed website | F-2 |
 | 3 | Practice Manager | Bind Website Agent rules to a single channel with channel-scoped handoff members | F-3 |
 | 4 | Care Coordinator | Create and reuse Website quick-reply templates with slash shortcuts | F-4 |
 
@@ -234,7 +235,7 @@ The unread badge counts unread inbound messages on the thread and clears on open
 
 | Journey | Step | What happens as built |
 | :--- | :--- | :--- |
-| Website Channel → Team → Agent | Admin adds team members in Channel **5. Team Members** | Only those added team members appear in **Website Agent → Handoff Conditions** for that channel and in the widget's **We are online** strip. |
+| Website Channel → Team → Agent | Admin adds team members in Channel **5. Team Members** | Only those added team members appear in **Website Agent → Handoff Conditions** for that channel and in the widget's **Our team is ready to help** strip (using their public **Display name** alias if configured). |
 | Website Chat → Client → Process | Visitor chats via simulator | Matches or creates a session contact (`CL-SIM-<time>`); no live appointment or workflow enrollment is created. |
 
 ## 7. Open decisions
@@ -250,6 +251,7 @@ The unread badge counts unread inbound messages on the thread and clears on open
 
 | Date | Change |
 | :--- | :--- |
+| 2026-12-02 | Updated for **Website Widget redesign** in `WebsiteChannelDrawer`: `308px` rounded-`22px` card with `themeColor` gradient header, bot online dot, circular minimize button, `"Our team is ready to help"` online team strip, speech-tail welcome bubble, `rounded-2xl` pre-chat card, and pinned pill-shaped (`rounded-full`) composer footer (`"Write a message..."`); added **2 default preset portrait avatars** (round-robin default + `Reset` for custom uploads) and **Display name** public alias per team member to hide internal names in the widget. |
 | 2026-11-28 | Updated PRD for multi-channel Website dropdown, **Inbox / Agent / Templates** tabs, 7-section **WebsiteChannelDrawer** (Name & Headline, Appearance & Profile Photo, Position, Pre-chat timing, standalone **Team Members** with custom avatars & online strip, standalone **Auto Welcome Message** with delay & Launcher callout, and 1-website-only **Allowed website** restriction), single-channel **Website Agent** rules with channel-scoped handoff members, and dedicated **Website Templates**. |
 | 2026-11-14 | Rewritten to describe the prototype as built. Added status marks, roles, metrics, journeys and decisions. |
 | 2026-11-12 | Added Process Entity, Workflow Name and Stage mapping and Contact Category. |
