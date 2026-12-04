@@ -522,6 +522,13 @@ export const ALL_MODULES: ModuleDefinition[] = [
     description: "Global admin user directory, SSO identity providers, MFA policies, and session revoking.",
     availableIn: { client: false, admin: true, companion: false, "ai-receptionist": false },
   },
+  {
+    id: "how-it-works",
+    name: "How It Works",
+    category: "CMS",
+    description: "Page-level How It Works help modals, tutorial video URLs, bullet highlights, written guide links, and admin scoping.",
+    availableIn: { client: true, admin: true, companion: false, "ai-receptionist": false },
+  },
 
   // ── Companion Modules ──
   {
