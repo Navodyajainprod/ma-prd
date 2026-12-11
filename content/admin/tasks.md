@@ -1,30 +1,30 @@
 ---
-title: "Corporate Tasks, Cross-Org Delegation and Governance"
+title: "Corporate Tasks, Task Templates, and Admin Resources"
 product: "admin"
 module: "tasks"
-route: "/admin/tasks"
+route: "/admin/tasks, /admin/task-templates, and /admin/resources"
 status: "In Review"
 build_status: "Partly simulated"
 created_date: "2026-11-12"
-last_updated: "2026-11-14"
+last_updated: "2026-12-04"
 ---
 
 | Product | ADMIN |
 | Module | TASKS |
-| Route | `/admin/tasks` |
+| Route | `/admin/tasks`, `/admin/task-templates`, `/admin/resources` |
 | Status | In Review |
 | Build status | Partly simulated |
 | Created | 2026-11-12 |
-| Last updated | 2026-11-14 |
+| Last updated | 2026-12-04 |
 
 ## At a glance
 
 | | |
 | :--- | :--- |
-| **What it is** | The shared Tasks page in the admin shell. It lists only Admin-scope tasks and has the same two-step composer as the clinic, with industry and role scoping, and no workflow pipeline, deadline or repeat. |
-| **Who uses it** | Platform Admin. No role is checked: any signed-in user can open `/admin/tasks` and create tasks. |
-| **Where you start it** | **Tasks** in the admin sidebar (`/admin/tasks`). |
-| **Where the result goes** | Only this page. Admin tasks are not delivered to clinic My Tasks, are hidden from the Companion task list, and are skipped by the overdue alert. |
+| **What it is** | Three separated Admin surfaces for Task governance: **Tasks** (`/admin/tasks` under `CORPORATE`) for corporate/popup task assignments (`All Users`, `Client Portal`, or `Permission / Role` with per-user Task IDs), **Task Templates** (`/admin/task-templates` under `TEMPLATES`) for reusable task templates without Assignee or Popup settings, and **Resources** (`/admin/resources`) for managing scoped shared resources (`File`, `Video`, `Image`, `URL`, `HTML`). |
+| **Who uses it** | Platform Admin. No role is checked: any signed-in user can open `/admin/tasks`, `/admin/task-templates`, and `/admin/resources`. |
+| **Where you start it** | **Tasks** (`CORPORATE`), **Task Templates** (`TEMPLATES`), or **Resources** (`TEMPLATES & CONTENT`) in the admin sidebar. |
+| **Where the result goes** | Admin corporate tasks and templates are scoped via `AdminControlAccordion` (`Industries` / `Services` / `Users`) and pushed to matching clinics; Admin Resources appear in the Resources Library selector across tasks and checklists. |
 | **How real is it** | 0 features work, 4 are partly simulated, 0 are not built. See the legend below. |
 
 **Build-status legend used on every row of this PRD**
@@ -49,36 +49,36 @@ last_updated: "2026-11-14"
 
 ### The story in one minute
 
-Leo Martin, a Platform Admin, opens **Tasks** in the admin shell. The subtitle reads "Corporate operational assignments, cross-organization delegation, and checklists". The table lists only Admin tasks, with **TASK ID**, **TASK NAME**, **SCOPE**, **ORGANIZATION**, **ROLE / RESPONSIBLE** and **CHECKLIST**. He presses **New Task** for a credentialing audit. He sets an industry scope, keeps the role **Lead Physician**, marks it important and adds observers. There is no workflow to pick, no deadline and no repeat. He builds two deliverables in Task Studio and saves. The task appears in his table. He expects clinic directors to find it in their inbox. It does not reach them. He also finds that any signed-in clinic user could have opened this page.
+Leo Martin, a Platform Admin, opens **Tasks** (`/admin/tasks` under `CORPORATE`) in the admin shell. The table lists Admin corporate/popup tasks with **TASK ID**, **TASK NAME**, **SCOPE**, **ORGANIZATION**, **ROLE / RESPONSIBLE**, **POPUP**, **CHECKLISTS**, and **RESOURCES**. He clicks **New Task** to open the single-step **Create Task** drawer: he sets **Admin Control** scoping rules, chooses an Assignee Type (`All Users`, `Client Portal`, or `Permission / Role`), toggles **Popup** settings (`Popup` or `Non-Popup` / modal notification), attaches shared **Resources**, and builds inline **Checklists** using the 3-dots menu (`Description`, `HTML`, `File`, `Image`, `Video`, `URL`, `Resources Library`). When saved for `All Users`, `Client Portal`, or `Permission / Role`, the prototype expands and assigns individual **Task IDs** per target user. Separately, under `TEMPLATES`, Leo opens **Task Templates** (`/admin/task-templates`), which uses the same composer without Assignee or Popup settings, and **Resources** (`/admin/resources`) to manage scoped shared resources (`File`, `Video`, `Image`, `URL`, `HTML`) with searchable/creatable categories.
 
 ### What is real and what is not
 
-- **Real in the prototype:** the Admin-only table and search, the composer with industry scoping, the role picker, Task Studio and Task Preview, and the Companion and overdue exclusions.
-- **Simulated:** the ORGANIZATION column (a fixed name), Mark Completed (closes without deliverables), the creator detail page (unreachable) and the Share drawer (it can post an internal task into a patient chat).
-- **Not built:** delivery to clinic My Tasks, organization targeting, a STAGE column, a deadline, a role check on the page and a loading or error state.
+- **Real in the prototype:** separated `/admin/tasks` (corporate/popup tasks) and `/admin/task-templates` (templates without Assignee/Popup), single-step composer with inline `Resources` and `Checklists` (3-dots multi-select menu), per-user Task ID expansion for `All Users`/`Client Portal`/`Permission / Role`, and `/admin/resources` with `AdminControlAccordion` scope, `SCOPE` column, HTML block support, and searchable/creatable Categories.
+- **Simulated:** the ORGANIZATION column (a fixed name), Mark Completed (closes without deliverables), the creator detail page (unreachable), and the Share drawer (can post an internal task into a patient chat).
+- **Not built:** live cross-organization server push, a STAGE column, a role check on the page, and a loading or error state.
 
 ### Journey position
 
 ```
-/admin/tasks ─▶ New Task (scope, role) ─▶ Saved ─┬▶ Admin table
-                                                 ├▶ Clinic My Tasks ✕
-                                                 └▶ Companion hidden (Share can leak)
+/admin/tasks (CORPORATE) ──▶ Single-step Composer (Scope + Assignee/Popup + Resources + Checklists) ──▶ Per-user Task IDs
+/admin/task-templates (TEMPLATES) ──▶ Template Composer (Scope + Resources + Checklists, no Assignee/Popup)
+/admin/resources ──▶ Scoped Resources Library (File, Video, Image, URL, HTML) ──▶ Checklist / Task Resource Picker
 ```
 
 ## 2. Feature Requests
 
-### F-1: Corporate tasks table
+### F-1: Corporate tasks table and Task Templates separation
 
 #### 1. What it does
-Leo opens `/admin/tasks` and sees only Admin-scope tasks. A search box and a **New Task** button sit above the table. There is no Workflow switcher in Admin. The row menu holds **Edit Task**, **Mark Completed** and **Delete**. There is no **STAGE** column and no **DEADLINE** column.
+Leo opens `/admin/tasks` (under **CORPORATE**) to manage corporate and popup tasks, or `/admin/task-templates` (under **TEMPLATES**) to manage reusable Admin task templates. On `/admin/tasks`, the table shows **TASK ID**, **TASK NAME**, **SCOPE**, **ORGANIZATION**, **ROLE / RESPONSIBLE**, **POPUP**, **CHECKLISTS**, and **RESOURCES**, with a search box and **New Task** button. `/admin/task-templates` lists Admin-scoped templates without Assignee or Popup columns. The row menu holds **Edit Task**, **Mark Completed**, and **Delete**.
 
 #### 2. What it includes
 | Item | Type | What it does (as built) | Status | Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| F-1.1: Admin-only scope | Rule | Shows only Admin-scope tasks. Clinic and patient tasks are not listed | ● Works | |
-| F-1.2: Columns | Table | TASK ID, TASK NAME, SCOPE (scope name or industry list), ORGANIZATION, ROLE / RESPONSIBLE, CHECKLIST | ◐ Simulated | ORGANIZATION reads "Demo Mantra Care" for every task (G5-E-27). Decision needed: D-105 |
-| F-1.3: Search | Controls | Searches title, code, responsible, observers, workflow name and project. The Workflow switcher is not shown in Admin and every Admin task is listed | ● Works | The switcher was removed on 2026-11-13 |
-| F-1.4: Edit Task | Row action | Opens the composer pre-filled | ◐ Simulated | Saving clears every person's deliverable completion (G5-E-20) |
+| F-1.1: Separated Admin pages | Navigation | `/admin/tasks` sits under **CORPORATE** for corporate/popup tasks; `/admin/task-templates` sits under **TEMPLATES** for reusable templates (without Assignee or Popup) | ● Works | Replaces the single combined page |
+| F-1.2: Corporate table columns | Table | TASK ID, TASK NAME, SCOPE (scope summary), ORGANIZATION, ROLE / RESPONSIBLE, POPUP, CHECKLISTS, RESOURCES | ◐ Simulated | ORGANIZATION reads "Demo Mantra Care" for every task (G5-E-27). Decision needed: D-105 |
+| F-1.3: Search | Controls | Searches title, code, responsible, observers, category, and scope. The Workflow switcher is not shown in Admin | ● Works | |
+| F-1.4: Edit Task | Row action | Opens the single-step drawer pre-filled | ◐ Simulated | Saving clears every person's deliverable completion (G5-E-20) |
 | F-1.5: Mark Completed | Row action | Sets the task to Completed with a toast | ◐ Simulated | No deliverable is checked (G5-E-18). Decision needed: D-108 |
 | F-1.6: Delete | Row action | Browser confirm, then removes the task | ● Works | |
 | F-1.7: Empty state | State | "No tasks found matching your filters." | ● Works | |
@@ -106,22 +106,21 @@ Leo reviews the credentialing checklist.
 | F-1-2 | **Given** any Admin task, **then** ORGANIZATION shows "Demo Mantra Care". |
 | F-1-3 | **Given** a signed-in user with any clinic role, **when** they open `/admin/tasks`, **then** the page opens. |
 
-### F-2: Admin task composer
+### F-2: Single-step Admin task & template composer
 
 #### 1. What it does
-**New Task** opens two steps. **Configure** takes a title, description, **Admin Control** scoping rules and **Task Responsible**, where **Assign to Role(s)** picks the target roles. Under **Task Parameters** it takes **Mark as Important** and **Observers**. The Workflow Pipeline, deadline, time and repeat are hidden. **Task Studio** builds the deliverables and has a **Task Preview**. The task is saved with no deadline and no recurrence.
+**New Task** (on `/admin/tasks`) and **New Template** (on `/admin/task-templates`) open a single-step drawer (replacing the former two-step Task Studio). The drawer takes a title, description, **Admin Control** scoping (`Industries`, `Services`, `Users`), **Category**, inline **Resources**, and inline **Checklists** (with a 3-dots menu available from the start for multi-select `Description`, `HTML`, `File`, `Image`, `Video`, `URL`, and `Resources Library`). On `/admin/tasks`, the drawer also includes **Assignee** (`All Users`, `Client Portal`, or `Permission / Role` — expanding into individual per-user Task IDs on save) and **Popup** settings (`Popup` vs `Non-Popup`). On `/admin/task-templates`, Assignee and Popup settings are omitted so templates stay user-agnostic.
 
 #### 2. What it includes
 | Item | Type | What it does (as built) | Status | Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| F-2.1: Industry scoping | Rules | Scope by industry category and related criteria | ◐ Simulated | The scope is stored and shown in the table. It routes nothing (G5-M-02) |
-| F-2.2: Target roles | Picker | Under **Assign to Role(s)**, a dropdown lists roles of the scoped industries plus stored custom roles, or all roles when unscoped. A **Filtered by Scope** badge shows the active industries. Chosen roles appear as chips. **Lead Physician** is pre-selected and the last role cannot be removed | ◐ Simulated | Saved on the task but no clinic user receives it (G5-M-02). Decision needed: D-105 |
-| F-2.3: Organization targeting | Field | Pick the organizations that get the task | ○ Not built | The composer never captures an organization (G5-E-27). Decision needed: D-105 |
-| F-2.4: Important and Observers | Toggle, picker | **Mark as Important** is a single toggle row. **Observers** picks team members or contacts by role or category, with a searchable multi-select | ● Works | |
-| F-2.5: Scheduling | Fields | Deadline, target time and repeat | ○ Not built | Deliberately hidden. The task has no deadline or recurrence |
-| F-2.6: Task Studio and Task Preview | Builder | Same item types, **Add Deliverable**, 1MB file limit and http or https check as the clinic composer. Task Preview has test check-offs and shows no workflow or stage chip and no due or repeat chip | ● Works | At least one item is required |
-| F-2.7: Task code | Rule | `TSK-` plus task count plus 101 | ◐ Simulated | A code can repeat after a delete (G5-E-23) |
-| F-2.8: Workflow Pipeline | Rule | The selector is not shown and Next does not ask for one. The task is still saved with the page's default workflow and its first stage, which no Admin screen displays | ● Works | Hidden on 2026-11-13. Clinic tasks still require it |
+| F-2.1: Admin Control scoping | Rules | Scope by Industries, Services, and Users via `AdminControlAccordion` | ◐ Simulated | The scope is stored and shown in the table. It routes within local browser state (G5-M-02) |
+| F-2.2: Assignee & per-user Task IDs | Picker, Rule | On `/admin/tasks`, Assignee selects `All Users`, `Client Portal`, or `Permission / Role`. Saving expands targets into individual Task IDs per matching user. Omitted on `/admin/task-templates` | ◐ Simulated | Local expansion in `tasksStore.ts`. Decision needed: D-105 |
+| F-2.3: Popup settings | Toggle | On `/admin/tasks`, sets whether the corporate task displays as a **Popup** (`Popup` / `Non-Popup`). Omitted on `/admin/task-templates` | ● Works | |
+| F-2.4: Important and Observers | Toggle, picker | **Mark as Important** is a star toggle. **Observers** picks team members or contacts by role or category, with a searchable multi-select | ● Works | |
+| F-2.5: Inline Checklists & Resources | Builder | Single-step inline **Resources** and **Checklists** sections replace Task Studio. Each checklist item exposes a 3-dots menu from the start to multi-select `Description`, `HTML`, `File`, `Image`, `Video`, `URL`, and `Resources Library` | ● Works | 1MB file limit and http/https URL check |
+| F-2.6: Task code | Rule | `TSK-` plus task count plus 101 | ◐ Simulated | A code can repeat after a delete (G5-E-23) |
+| F-2.7: Template parity | Rule | `/admin/task-templates` shares the same composer, Categories, Resources, and Checklists, but omits Assignee and Popup settings | ● Works | |
 
 #### 3. Worked example
 Leo rolls out a credentialing checklist.
@@ -176,18 +175,20 @@ Leo shares a task.
 | F-3-2 | **Given** Share then Client Portal on an Admin task, **when** it is sent, **then** the message is posted to the patient's chat. |
 | F-3-3 | **Given** every responsible person has finished, **then** the task is Completed. |
 
-### F-4: Boundaries with clinic and patient products
+### F-4: Admin Resources Library and product boundaries
 
 #### 1. What it does
-Admin tasks are meant to stay away from patients and to reach clinic staff by role. The patient side blocks them. The clinic side does not receive them.
+`/admin/resources` provides the platform-wide Resources Library with **Admin Control** scoping (`AdminControlAccordion`), a **SCOPE** column, separate **RESOURCE NAME** and **DESCRIPTION** columns, **HTML** block support, and a searchable/creatable **Category** dropdown. Meanwhile, Admin tasks stay isolated from patient lists unless explicitly shared, and corporate tasks scope to matching clinics/users.
 
 #### 2. What it includes
 | Item | Type | What it does (as built) | Status | Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| F-4.1: Patient firewall | Rule | Admin tasks never appear in a patient's list and a direct link shows **Task Not Available** | ● Works | See F-3.4 for the share leak (G5-A-12) |
-| F-4.2: Overdue exemption | Rule | The overdue scan skips Admin tasks | ● Works | They have no deadline |
-| F-4.3: Delivery to clinic My Tasks | Hand-off | Role-targeted tasks arrive in matching staff's My Tasks | ○ Not built | Clinic users never see Admin-scope tasks (G5-M-02). Decision needed: D-105 |
-| F-4.4: Clinic tasks stay out of Admin | Rule | Tasks made in Tasks by me never show here | ● Works | |
+| F-4.1: Admin Resources Library | Page | Lists scoped shared resources (`File`, `Video`, `Image`, `URL`, `HTML`) with **RESOURCE NAME**, **DESCRIPTION**, **SCOPE**, **TYPE**, **CATEGORY**, **FILE / LINK**, and **ADDED BY** columns | ● Works | Separate Name & Description columns; no icon capsules in table cells |
+| F-4.2: Admin Control & Categories | Drawer | **Add Resource** drawer includes `AdminControlAccordion` scope rules, dynamic source input per type (including HTML block), and a searchable/creatable Category dropdown | ● Works | Categories created by the user persist for reuse |
+| F-4.3: Patient firewall | Rule | Admin tasks never appear in a patient's list and a direct link shows **Task Not Available** | ● Works | See F-3.4 for the share leak (G5-A-12) |
+| F-4.4: Overdue exemption | Rule | The overdue scan skips Admin tasks | ● Works | They have no deadline |
+| F-4.5: Delivery to clinic My Tasks | Hand-off | Role-targeted tasks arrive in matching staff's My Tasks | ◐ Simulated | Expanded locally per user via `tasksStore.ts` (G5-M-02). Decision needed: D-105 |
+| F-4.6: Clinic tasks stay out of Admin | Rule | Tasks made in Client never show here | ● Works | |
 
 #### 3. Worked example
 A patient opens an Admin task link.
@@ -213,10 +214,10 @@ A patient opens an Admin task link.
 ### 3.1 Feature Request Summary
 | ID | Feature | Sub-features | Build status | One-line summary |
 | :--- | :--- | :--- | :--- | :--- |
-| F-1 | Corporate tasks table | F-1.1 – F-1.10 | ● / ◐ / ○ | Admin-only list works; organization is fixed text; no role check. |
-| F-2 | Admin task composer | F-2.1 – F-2.8 | ● / ◐ / ○ | Scoping and roles are saved but route nowhere. |
+| F-1 | Corporate tasks table & Task Templates | F-1.1 – F-1.10 | ● / ◐ / ○ | Separated `/admin/tasks` and `/admin/task-templates`; organization is fixed text; no role check. |
+| F-2 | Single-step Admin task & template composer | F-2.1 – F-2.7 | ● / ◐ | Scoping, per-user Task IDs, Popup toggle, and inline Resources/Checklists work locally. |
 | F-3 | Task detail and sharing | F-3.1 – F-3.5 | ● / ◐ | Detail is unreachable; share can leak. |
-| F-4 | Boundaries with clinic and patient | F-4.1 – F-4.4 | ● / ○ | Patient firewall works; clinic delivery does not. |
+| F-4 | Admin Resources Library & boundaries | F-4.1 – F-4.6 | ● / ◐ | `/admin/resources` with scope, HTML & creatable categories works; patient firewall holds. |
 
 ### 3.2 Jobs to be Done
 | # | User | Job to be done | Feature(s) |
@@ -267,6 +268,7 @@ Full journey: see Journeys page.
 
 | Date | Change |
 | :--- | :--- |
+| 2026-12-04 | Updated for single-step drawer (inline Resources & Checklists replacing Task Studio), per-user Task ID expansion for All Users / Roles, separate `/admin/task-templates` (without Assignee or Popup settings), and `/admin/resources` with Admin Scope. |
 | 2026-11-14 | Updated to the task UI changed on 2026-11-13 and 2026-11-14 (workflow pipeline and Workflow switcher removed in Admin, role picker under Task Responsible). |
 | 2026-11-14 | Rewritten to describe the prototype as built. Added status marks, roles, metrics, journeys and decisions. |
 | 2026-11-12 | First version. |

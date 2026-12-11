@@ -1,31 +1,31 @@
 ---
-title: "Tasks by me: Team Delegation, Patient Tasks and Sharing"
+title: "Task Composer, Advance Settings & Resources Library"
 product: "client"
 module: "tasks"
 channel: "tasks-by-me"
-route: "/tasks (Tasks by me tab)"
+route: "/tasks (New Task Popup & Advance Settings Drawer) and /resources"
 status: "In Review"
 build_status: "Partly simulated"
 created_date: "2026-11-12"
-last_updated: "2026-11-27"
+last_updated: "2026-12-04"
 ---
 
 | Product | CLIENT |
-| Module | TASKS: TASKS BY ME |
-| Route | `/tasks` (Tasks by me tab) |
+| Module | TASKS: COMPOSER & RESOURCES |
+| Route | `/tasks` (New Task Popup & Advance Settings Drawer) and `/resources` |
 | Status | In Review |
 | Build status | Partly simulated |
 | Created | 2026-11-12 |
-| Last updated | 2026-11-27 |
+| Last updated | 2026-12-04 |
 
 ## At a glance
 
 | | |
 | :--- | :--- |
-| **What it is** | A tab on the Tasks page with a table of delegated tasks, a two-step **New Task** composer with a multimedia Task Studio, and a Share drawer. |
-| **Who uses it** | Care Coordinator (creates and follows tasks for staff and patients). Practice Manager (oversees). No role is checked: any signed-in user sees and changes every task on the tab. |
-| **Where you start it** | **Tasks** in the sidebar, then the **Tasks by me** tab and **New Task**. A row click opens the edit drawer. |
-| **Where the result goes** | Staff My Tasks (by name match), the patient's Companion task list, and the patient's Companion chat when shared. A shared bell raises notices. |
+| **What it is** | The **New Task** quick-create popup (`TaskQuickCreateModal`), the **Advance Settings** drawer (`TaskQuickCreateDrawer`), and the workspace **Resources Library** (`/resources`) for delegating tasks, applying templates, configuring deadlines/checklists, and managing shared resources. |
+| **Who uses it** | Care Coordinator, Practice Manager, and clinic staff creating or delegating tasks to team members or contacts. |
+| **Where you start it** | **+ New Task** on `/tasks`, **Advance settings** inside the popup, or **Resources** in the sidebar (`/resources`). |
+| **Where the result goes** | Creates individual tasks with unique **Task IDs** per selected team member or contact in `tasksStore`, syncs to `/tasks` and Companion `/patient/tasks`, and posts optional shares to Companion chat. |
 | **How real is it** | 0 features work, 4 are partly simulated, 0 are not built. See the legend below. |
 
 **Build-status legend used on every row of this PRD**
@@ -51,22 +51,22 @@ last_updated: "2026-11-27"
 
 ### The story in one minute
 
-Priya Nair, a Care Coordinator, opens the **Tasks by me** tab. The label reads **Tasks by me (N)**. She presses **New Task**, types "Pre-op intake" and picks a Workflow Pipeline. She switches to **Contacts**, picks Sarah Johnson and leaves the deadline at tomorrow 17:00. On the second step, **Task Studio**, she adds a video, a PDF and an instruction block, then checks the **Preview**. She saves. The task appears in the table at its first stage, and in Sarah's portal task list. Priya clicks a stage on the bar to move it. She presses **Share** and **Client Portal**, and a plain text "Task Assigned" message lands in Sarah's chat. She notices the table also lists tasks other staff created.
+Priya Nair, a Care Coordinator, clicks **+ New Task** on `/tasks`. A quick-create **New Task** popup opens with a Star priority toggle, inline title/description, and a multi-select **Assignee** picker (`Users`, `Department`, `Contact`). She picks two Contacts (`Sarah Johnson` and `James Taylor`) so each gets their own Task ID. She opens the **Deadline** gear settings: **Set default deadline** is a standalone checkbox, **Assignee can change deadline** reveals **Ask for a reason for change**, **Skip off day** is checked, and **Time planning** validates that the planned duration does not exceed remaining time before the deadline. Next, she clicks the **Templates** pill to load a template or uses **Resources** and **Checklists** (whose 3-dots menu is visible from the start for multi-select `Description`, `HTML`, `File`, `Image`, `Video`, `URL`, and `Resources Library`). For deeper options, she opens **Advance settings** (where **Assignee** uses a `Team Members` / `Contacts` dropdown before revealing **Choose User**, and **Deadline** sits above **Category**). She can also manage shared assets in **Resources** (`/resources`).
 
 **Naming note:** the earlier PRD calls the screen's Workflow a process template and the clinic app the Client Portal. Decision needed: D-01.
 
 ### What is real and what is not
 
-- **Real in the prototype:** the table with its columns, the Workflow switcher, the clickable stage bar, the two-step composer with validation, the multi-person pickers with role-wide and category-wide selection, Task Studio and Task Preview, delivery to the patient's task list, the Client Portal share into chat, and auto-completion.
-- **Simulated:** which tasks the tab shows (every non-Admin task not assigned to me), the contact list (static), SMS, WhatsApp and Email sharing (a success toast only), recurrence and Skip Off Days (saved, never run), and the silent default responsible person when nobody is picked.
-- **Not built:** the creator's Overall Completion and breakdown view (unreachable), recurring task creation, automation that creates tasks, ownership and delete rules, and a loading or error state.
+- **Real in the prototype:** the **New Task** popup (`TaskQuickCreateModal`), Star priority, multi-select `Users` / `Department` / `Contact` with per-person Task ID creation, Deadline gear rules + Time planning validation, inline **Resources** and **Checklists** (3-dots multi-select menu from the start), **Templates** selector + **Save as Template**, **Advance Settings** drawer (`TaskQuickCreateDrawer`), and `/resources` with HTML blocks, separate Name/Description columns, and searchable/creatable Category dropdown.
+- **Simulated:** static/local contact catalog fallback, SMS/WhatsApp/Email sharing (success toast only), recurrence/Skip Off Days execution, and local browser persistence.
+- **Not built:** live server-side recurring task cron, automation `ruleEngine.ts` `create_task` execution, and loading or error states.
 
 ### Journey position
 
 ```
-Tasks by me ─▶ New Task ─▶ Task Studio ─▶ Saved ─┬▶ Staff My Tasks (name match)
-                                                 ├▶ Patient task list (Companion)
-                                                 └▶ Share ─▶ Companion chat text
++ New Task (Popup) ──▶ Multi-select Team/Contacts + Deadline Gear + Resources + Checklists (3-dots) ──▶ Per-person Task IDs
+       └─▶ Advance Settings Drawer (Assignee Type -> Choose User, Deadline above Category, Templates)
+/resources (Sidebar) ──▶ Add Resource (File/Video/Image/URL/HTML + Category) ──▶ Resources Library in Checklists
 ```
 
 ## 2. Feature Requests
@@ -113,26 +113,22 @@ Priya reviews what she handed out.
 | F-1-3 | **Given** a click on a stage, **then** the task moves and its status follows the stage name. |
 | F-1-4 | **Given** a row click, **then** the edit drawer opens pre-filled. |
 
-### F-2: Create and edit a task (Configure and Task Studio)
+### F-2: New Task Popup, Advance Settings Drawer, and Resources Library
 
 #### 1. What it does
-**New Task** opens a drawer titled **Create Task** (**Edit Task** with the code when editing) with two steps. **Configure** asks for a title, a description, **Task Responsible** (**Team Members** or **Contacts**, several people allowed), a **Workflow Pipeline** and then **Task Parameters & Schedule**: a **Mark as Important** toggle card (with a star icon, replacing `Mark Required`), followed by three collapsed rows for **Schedule & Priority** (deadline), repeat and **Observers**. **Task Studio** builds the deliverables one by one and has a **Task Preview**. Priya presses **Next: Task Studio** and the drawer checks the title and workflow. She saves and the task takes the workflow's first stage and a `TSK-` code.
+**+ New Task** opens the **New Task** popup (`TaskQuickCreateModal`) with a Star priority toggle, title/description, multi-select **Assignee** (`Users`, `Department`, `Contact` — creating an individual task and Task ID per selected person), **Deadline** with gear settings, and pill tabs for **Resources**, **Checklists**, **Category** (`"General Tasks"`), and **Templates** (plus **Save as Template**). Clicking **Advance settings** opens `TaskQuickCreateDrawer`, where **Assignee** is a dropdown (`Team Members` or `Contacts`) that reveals **Choose User** on selection, **Deadline** sits above **Category**, and inline **Resources** and **Checklists** replace the old two-step Task Studio. `/resources` in the sidebar provides the workspace **Resources Library**.
 
 #### 2. What it includes
 | Item | Type | What it does (as built) | Status | Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| F-2.1: Title, description, Workflow Pipeline | Fields | Title and Workflow Pipeline are required at **Next: Task Studio**. The Workflow Pipeline starts on the workflow shown on the page. The **Task Studio** step pill checks only the title | ● Works | The pipeline always holds a value, so the pill skips no real check |
-| F-2.2: Responsible type | Switch | **Team Members** offers a **Role** filter (All Roles or a staff title) and a searchable multi-select **Select Members** over the live team list. **Contacts** offers a **Category** filter (All Categories, Client, Lead, Supplier, Vendor) and a searchable multi-select **Select Contacts**. Each picker has Select all and Clear and shows chips for the people chosen | ◐ Simulated | Contacts read a static client catalog, so new clients cannot be picked (G5-E-22) |
-| F-2.3: Responsible person | Rule | Not required. A new drawer starts with the first team member (or first contact) ticked. With a Role or Category chosen and nobody ticked, a banner says everyone in that role or category is assigned, and each of them is saved as responsible. With nothing chosen at All Roles, the first team member is saved. The "Assigned Staff" placeholder appears only when the team list is empty | ◐ Simulated | The default person is picked silently (G5-E-21, changed: the placeholder is almost never used now) |
-| F-2.4: Deadline | Date and time | **Deadline Date** and **Target Time** sit in the **Schedule & Priority** row, collapsed at first with a summary chip. They default to tomorrow 17:00 | ● Works | |
-| F-2.5: Important and Observers | Toggle, picker | **Mark as Important** is a toggle card under **Task Parameters & Schedule** (star icon, `"Flags this task with high urgency priority"`, replacing `Mark Required`). **Observers** has an **Observer Target** switch (Team Members or Contacts), a Role or Contact Category filter and a searchable multi-select. With a role or category chosen and nobody ticked, everyone in it observes. The row shows a count | ● Works | Observers are saved as people, not as a role |
-| F-2.6: Repeat settings | Fields | **Enable Recurrence** with **Every** N days, weeks, months or years and **End Recurrence** never, after N or on a date. The skip setting is the shared Skip Off Days toggle (F-2.12) | ◐ Simulated | Stored on the task. Nothing ever creates the next task (G5-B-14, G5-Q-13). Decision needed: D-109 |
-| F-2.7: Task Studio | Builder | A new task starts with two sample items to edit. **Add Deliverable** adds more. Each item has a title, description, Important star, move up, move down, delete and an optional resource: File up to 1MB, Image or Video by upload or URL, External URL or Custom HTML | ● Works | Save requires at least one item, a title on every item and http or https URLs. The last item cannot be deleted |
-| F-2.8: Task Preview | Tab | **Builder** and **Task Preview** switch inside the step. The preview shows the code, workflow and stage chips, the title, deadline, repeat, responsible people, observers and the deliverable cards with test check-offs | ● Works | |
-| F-2.9: Task code | Rule | `TSK-` plus the task count plus 101 | ◐ Simulated | After a delete the next task reuses a code (G5-E-23) |
-| F-2.10: Edit | Action | Saves every field again | ◐ Simulated | Clears every person's deliverable completion, including patients' (G5-E-20). Decision needed: D-108 |
-| F-2.11: Create on a schedule or from automation | Hand-off | Recurring tasks and tasks created by a workflow or form | ○ Not built | `Create Task` node UI and `task.created`/`task.updated` triggers exist in Automation, but no scheduler or `create_task` runner executes in `ruleEngine.ts` (G5-Q-13, G5-Q-18). Decision needed: D-110 |
-| F-2.12: Skip Off Days | Fields | A toggle with **Weekly Rest Days** (any of Mon to Sun, Sat and Sun by default) and **Add Custom Off Days & Holidays** (a date and an optional label). It is saved on the task with the repeat settings and a start and due date | ◐ Simulated | Stored only. Nothing reschedules around the days (G5-B-14) |
+| F-2.1: Multi-select Assignee & per-person Task IDs | Picker, Rule | Popup supports multi-select across **Users**, **Department**, and **Contact**. Selecting multiple team members or contacts creates a separate task and unique `TSK-` Task ID for each person | ● Works | In Advance Settings drawer, **Assignee** is a Team Members / Contacts dropdown that reveals **Choose User** on selection |
+| F-2.2: Deadline gear settings & Time planning | Popover | **Set default deadline** is a checkbox only. **Assignee can change deadline** conditionally reveals **Ask for a reason for change**. **Skip off day** is a checkbox. **Time planning** validates that duration does not exceed remaining time before the deadline | ◐ Simulated | Validation runs live; Skip Off Days is stored without auto-rescheduling (G5-B-14) |
+| F-2.3: Checklists 3-dots menu & multi-select | Builder | The 3-dots menu on checklist items is visible from the start (even before adding items) and allows multi-selecting **Description**, **HTML**, **File**, **Image**, **Video**, **URL**, and **Resources Library** blocks | ● Works | Each selected source renders its corresponding input block |
+| F-2.4: Templates selector & Save as Template | Pills, Action | Popup includes both a **Templates** selector pill (to apply an existing template) and a **Save as Template** button | ● Works | |
+| F-2.5: Advance Settings Drawer | Drawer | Places **Deadline** above **Category**, uses dropdown-first **Assignee** selection, and embeds inline **Resources** and **Checklists** with **Save as Template** | ● Works | Replaces the two-step Task Studio flow |
+| F-2.6: Resources Library (`/resources`) | Page, Drawer | Sidebar page with clean drawer UI, dynamic source input per **Resource Type** (`File`, `Video`, `Image`, `URL`, `HTML`), separate **RESOURCE NAME** and **DESCRIPTION** columns (no icon capsules in table cells), and searchable/creatable **Category** dropdown | ● Works | Also selectable directly inside task checklists via **Resources Library** |
+| F-2.7: Task code | Rule | `TSK-` plus the task count plus 101 | ◐ Simulated | After a delete the next task reuses a code (G5-E-23) |
+| F-2.8: Create on a schedule or from automation | Hand-off | Recurring tasks and tasks created by a workflow or form | ○ Not built | `Create Task` node UI and `task.created`/`task.updated` triggers exist in Automation, but no scheduler or `create_task` runner executes in `ruleEngine.ts` (G5-Q-13, G5-Q-18). Decision needed: D-110 |
 
 #### 3. Worked example
 Priya sets a home routine for Sarah.
@@ -233,7 +229,7 @@ Sarah completes the task.
 | ID | Feature | Sub-features | Build status | One-line summary |
 | :--- | :--- | :--- | :--- | :--- |
 | F-1 | Delegated task table and stage control | F-1.1 – F-1.11 | ● / ◐ / ○ | Table and stage bar work; shows everyone's tasks, editable by anyone. |
-| F-2 | Create and edit a task | F-2.1 – F-2.12 | ● / ◐ / ○ | Composer and Studio work; edit wipes progress; recurrence not run. |
+| F-2 | New Task Popup, Advance Settings & Resources | F-2.1 – F-2.8 | ● / ◐ / ○ | Quick-create popup, per-person Task IDs, deadline gear rules, 3-dots checklists, Advance Settings & `/resources` work; automation runner not built. |
 | F-3 | Detail, Share and completion | F-3.1 – F-3.7 | ● / ◐ | Portal share works; other channels only toast; creator view unreachable. |
 | F-4 | Patient tasks in Companion | F-4.1 – F-4.5 | ● / ◐ / ○ | Publish and sync work; matching by name; no automation. |
 
@@ -291,6 +287,7 @@ Full journey: see Journeys page.
 
 | Date | Change |
 | :--- | :--- |
+| 2026-12-04 | Replaced two-step Task Studio with the **New Task** popup (`TaskQuickCreateModal`) and **Advance Settings** drawer (`TaskQuickCreateDrawer`), added multi-select Contacts/Users with per-person Task IDs, Deadline gear rules + Time planning validation, Checklists 3-dots multi-select menu (`Description`, `HTML`, `File`, `Image`, `Video`, `URL`, `Resources Library`), **Templates** selector pill, and `/resources` library (HTML support, separate Name/Description columns, searchable/creatable Category dropdown). |
 | 2026-11-27 | Replaced `Mark Required` (`isRequired`) with **Mark as Important** (`isImportant`) under **Task Parameters & Schedule**, and noted `tasksStore.ts` emitting `task.created`/`task.updated` events and the Automation `Create Task` parameter node (no `ruleEngine.ts` runner yet). |
 | 2026-11-14 | Updated to the task UI changed on 2026-11-13 and 2026-11-14 (single-workflow filter, multi-person pickers, Skip Off Days, Task Parameters & Schedule rows). |
 | 2026-11-14 | Rewritten to describe the prototype as built. Added status marks, roles, metrics, journeys and decisions. |

@@ -40,8 +40,9 @@ last_updated: "2026-11-14"
 
 | Related product | Feature / change | How it shows up in this product | Link |
 | :--- | :--- | :--- | :--- |
-| Admin | Plans, credit packages, price per credit, seat packs | The admin catalogue defines what the Plans tab offers and what a credit or seat costs. | [View Admin Plans](/admin/plans/plans) |
-| Admin | Credit action rates | The credits each action costs come from the admin catalogue. | [View Admin Plan Actions](/admin/plans/actions) |
+| Admin | Plans, credit packages, price per credit, seat packs | The admin catalogue defines what the Plans tab offers and what a credit or seat costs. Active plan entitlements enforce feature gating across Client modules, actions, and integrations (with Default modules always unlocked). | [View Admin Plans & Credits](/admin/plans) |
+| Admin (Feature Upgrades CMS) | Upgrade Drawer educational content | When a client clicks a gated feature or integration, `UpgradeFeatureDrawer` renders the CMS-authored sections, key points, and media for that `featureKey`, paired with a sticky **Upgrade Now** CTA that routes to Billing. | [View Feature Upgrades CMS](/admin/how-it-works) |
+| Admin | Credit action rates | The credits each action costs come from the admin catalogue. | [View Admin Plans & Credits](/admin/plans) |
 | Client (Team) | Seats | Included plus extra seats are shown here. Nothing compares them with the team size (G10-E-05). | [View Team](/client/settings/team) |
 | Client (Organization) | Plan choice | The organization's industry category and location decide which plans it can choose. | [View Organization](/client/settings/organization) |
 | Client (Invoices) | Customer invoices | `/invoices` is the clinic's patient billing, not this subscription. A purchase here writes no invoice there. | [View Invoices](/client/invoices) |

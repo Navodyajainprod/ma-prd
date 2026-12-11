@@ -183,21 +183,21 @@ export const ALL_MODULES: ModuleDefinition[] = [
     id: "tasks",
     name: "Tasks Queue",
     category: "WORKSPACE",
-    description: "Cross-product task delegation across Admin (org/role scoping), Client (My Tasks vs Tasks by me), and Patient Companion (deliverables & live sync).",
+    description: "Cross-product task delegation across Admin (/admin/tasks & /admin/task-templates), Client (unified All Tasks, Templates & Resources), and Patient Companion (per-contact tasks & live sync).",
     availableIn: { client: true, admin: true, companion: true, "ai-receptionist": false },
     submodulesByProduct: {
       client: [
         {
           id: "my-tasks",
-          name: "My Tasks",
+          name: "All Tasks & Templates",
           channel: "my-tasks",
-          description: "Focused work inbox for tasks assigned to you by clinic teammates or top-down Admin role delegations.",
+          description: "Unified tasks table with Category filter, Responsible & Assigned By columns, own-scope permission filtering, and reusable Task Templates.",
         },
         {
           id: "tasks-by-me",
-          name: "Tasks by me",
+          name: "Task Composer & Resources",
           channel: "tasks-by-me",
-          description: "Delegation workspace for Team Member & Client Contact (Companion) tasks, Workflow stages, Task Studio, and Sharing.",
+          description: "Quick-create popup & Advance Settings drawer with multi-select Users/Contacts (per-user Task IDs), Deadline/Time Planning, Checklists, and Resources Library.",
         },
       ],
     },
@@ -482,38 +482,10 @@ export const ALL_MODULES: ModuleDefinition[] = [
   },
   {
     id: "plans",
-    name: "Billing Plans & Addons",
+    name: "Plans & Credits",
     category: "COMMERCE & BILLING",
-    description: "Practice subscription tier pricing, add-on credit limits (AI voice, SMS), and feature gates.",
+    description: "Single-page commercial console for Industry Plans (plan creation, quotas, Default vs. Gated entitlements, templates, country pricing), Packed Pricing, and Credit Actions.",
     availableIn: { client: false, admin: true, companion: false, "ai-receptionist": false },
-    submodulesByProduct: {
-      admin: [
-        {
-          id: "plans",
-          name: "Industry Plans",
-          channel: "plans",
-          description: "Master subscription tiers (Starter, Growth, Enterprise) with quotas and feature access gates.",
-        },
-        {
-          id: "categories",
-          name: "Plan Categories",
-          channel: "categories",
-          description: "Commercial tier groupings and packaging display categories.",
-        },
-        {
-          id: "pricing",
-          name: "Packed Pricing",
-          channel: "pricing",
-          description: "Credit bundles, team member seat packs, and country-specific telephony pricing.",
-        },
-        {
-          id: "actions",
-          name: "Credit Actions",
-          channel: "actions",
-          description: "Credit consumption deduction rules per minute of AI voice, SMS segment, or transcription.",
-        },
-      ],
-    },
   },
   {
     id: "users",

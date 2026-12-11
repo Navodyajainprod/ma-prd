@@ -1,31 +1,31 @@
 ---
-title: "My Tasks: Assigned Clinic and Admin Work Inbox"
+title: "All Tasks & Templates: Unified Workspace Task Table"
 product: "client"
 module: "tasks"
 channel: "my-tasks"
-route: "/tasks (My Tasks tab) and /tasks/:taskId"
+route: "/tasks (All Tasks & Templates tabs) and /tasks/:taskId"
 status: "In Review"
 build_status: "Partly simulated"
 created_date: "2026-11-12"
-last_updated: "2026-11-27"
+last_updated: "2026-12-04"
 ---
 
 | Product | CLIENT |
-| Module | TASKS: MY TASKS |
-| Route | `/tasks` (My Tasks tab) and `/tasks/:taskId` |
+| Module | TASKS: ALL TASKS & TEMPLATES |
+| Route | `/tasks` (All Tasks & Templates tabs) and `/tasks/:taskId` |
 | Status | In Review |
 | Build status | Partly simulated |
 | Created | 2026-11-12 |
-| Last updated | 2026-11-27 |
+| Last updated | 2026-12-04 |
 
 ## At a glance
 
 | | |
 | :--- | :--- |
-| **What it is** | A tab on the Tasks page that lists the tasks "assigned to me", plus a detail page where the assignee checks off deliverables one by one. |
-| **Who uses it** | Care Coordinator, Physician and other clinic staff who receive work. No role is checked: any signed-in user can open it. |
-| **Where you start it** | **Tasks** in the sidebar (`/tasks`, My Tasks is the default tab), a row click, or a **Task Overdue Alert** in the bell. |
-| **Where the result goes** | The task's overall status and checklist, which the creator sees in Tasks by me, and a shared bell notification when every deliverable is done. |
+| **What it is** | The unified `/tasks` page in the clinic workspace with **All Tasks** and **Templates** tabs (replacing the separate *My Tasks* and *Tasks by me* tabs), category filtering (`All Categories` and `"General Tasks"`), `own`-permission scoping (`isOwnTaskScopeOnly`), and the task detail page `/tasks/:taskId`. |
+| **Who uses it** | Care Coordinator, Physician, Practice Manager, and clinic staff. Users with `own` permission scope see only tasks assigned to them; other staff see all workspace tasks. |
+| **Where you start it** | **Tasks** in the sidebar (`/tasks`, **All Tasks** is the default tab), a row click, or a **Task Overdue Alert** in the bell. |
+| **Where the result goes** | The task's overall status and checklist, shared across staff and Companion, plus a shared bell notification when deliverables are completed. |
 | **How real is it** | 0 features work, 4 are partly simulated, 0 are not built. See the legend below. |
 
 **Build-status legend used on every row of this PRD**
@@ -50,38 +50,37 @@ last_updated: "2026-11-27"
 
 ### The story in one minute
 
-Priya Nair, a Care Coordinator, opens **Tasks** at 8:30. The **My Tasks** tab is already selected and its label reads **My Tasks (3)**. The table has no Workflow switcher, no **New Task** button and no Stage column. She sees **TSK-101 Verify Patient Insurance Eligibility**, assigned by a colleague, with a progress ring on **CHECKLIST**. She clicks the row and the detail page opens with "Assigned to you". She reads the instructions, opens a PDF and presses **Mark as done** on the first item. The ring moves to 1/2. When she finishes the second item the task flips to Completed and a "Task Completed" notice appears in the bell. Later the bell shows a **Task Overdue Alert** for another task and one click takes her to it.
+Priya Nair, a Care Coordinator, opens **Tasks** (`/tasks`) at 8:30. Instead of separate *My Tasks* and *Tasks by me* tabs, the page shows **All Tasks (N)** and **Templates (N)** tabs alongside an **All Categories** filter (with `"General Tasks"` replacing `"Task Workflow"`). The table displays **TASK ID**, **CATEGORY**, **STAGE**, **TASK NAME**, **RESPONSIBLE** (always the individual user's name), **ASSIGNED BY**, **OBSERVERS**, **DEADLINE**, and **CHECKLIST**. If Priya's role is restricted to `own` task scope (`isOwnTaskScopeOnly`), the table automatically filters to tasks assigned to her. She clicks a row to open `/tasks/:taskId`, checks off deliverables, and when every item is done the task flips to Completed with a shared bell notice.
 
 **Naming note:** the earlier PRD calls the clinic app the "Client Portal" and a task pipeline a "process template". The screen says Client and Workflow. Decision needed: D-01.
 
 ### What is real and what is not
 
-- **Real in the prototype:** the My Tasks table and its columns, search, the hidden manager controls, the detail page with the personal progress ring, per-item check-off with undo, the Task Not Found page, and automatic completion once every responsible person finishes.
-- **Simulated:** who counts as "assigned to me" (a name match with hardcoded names), the row **Mark Completed** (it closes the task without touching deliverables), and every notification (one shared bell, no recipient).
-- **Not built:** Admin role-targeted tasks arriving here, role control over who can act on a task, and a loading or error state.
+- **Real in the prototype:** unified **All Tasks** + **Templates** tabs, **All Categories** filter (`"General Tasks"`), `own` permission scoping (`isOwnTaskScopeOnly`), the 9-column table (**TASK ID**, **CATEGORY**, **STAGE**, **TASK NAME**, **RESPONSIBLE**, **ASSIGNED BY**, **OBSERVERS**, **DEADLINE**, **CHECKLIST**), search, `/tasks/:taskId` detail page with personal progress ring and per-item check-off, and auto-completion.
+- **Simulated:** who counts as `own` ("assigned to me" via name match in local state), the row **Mark Completed** (closes without touching deliverables), and every notification (one shared bell, no recipient).
+- **Not built:** live server-side role enforcement, backend persistence, and loading or error states.
 
 ### Journey position
 
 ```
-Admin task (role) ─✕─▶ My Tasks ─▶ Task detail ─▶ Mark as done ─▶ Task Completed ─▶ Bell notice
-Web form or workflow ─✕─▶ Task
+/tasks (All Tasks | Templates) ─▶ Filter (Category / Search / own scope) ─▶ Task detail (/tasks/:taskId) ─▶ Mark as done ─▶ Task Completed ─▶ Bell notice
 ```
 
 ## 2. Feature Requests
 
-### F-1: Assigned inbox
+### F-1: Unified All Tasks & Templates table
 
 #### 1. What it does
-Priya opens the **My Tasks** tab and sees only the tasks that pass the "assigned to me" test. The tab label carries the count. The columns are **TASK ID**, **TASK NAME**, **ASSIGNED BY**, **OBSERVERS**, **DEADLINE** and **CHECKLIST**. **ASSIGNED BY** shows the creator and defaults to "Admin". **CHECKLIST** shows her own done and total items. The table has no Workflow column and no Stage column. A search box filters the rows.
+Priya opens `/tasks` and sees the **All Tasks (N)** and **Templates (N)** tabs. An **All Categories** dropdown filters rows by task category (defaulting `"General Tasks"` instead of `"Task Workflow"`), and a search box filters across title, `TSK-` code, responsible user, assigned by, and category. When the user's permission is scoped to `own` (`isOwnTaskScopeOnly`), only tasks assigned to the signed-in user are shown. The columns are **TASK ID**, **CATEGORY**, **STAGE**, **TASK NAME**, **RESPONSIBLE** (always individual user name), **ASSIGNED BY**, **OBSERVERS**, **DEADLINE**, and **CHECKLIST**.
 
 #### 2. What it includes
 | Item | Type | What it does (as built) | Status | Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| F-1.1: "Assigned to me" filter | Rule | Shows non-Admin tasks whose assignee, assignee list or responsible people contain the signed-in name, in either direction | ◐ Simulated | Also matches any name containing "alistair" or "lead physician" and any assignee role containing "physician" or "clinician". With no signed-in name the user is "Dr. Alistair Mehta" (G5-E-16) |
-| F-1.2: Tab count | Metric | **My Tasks (N)** counts the tasks that pass the filter | ◐ Simulated | Inherits the name match (G5-M-04) |
-| F-1.3: Table columns | Table | TASK ID, TASK NAME, ASSIGNED BY, OBSERVERS, DEADLINE, CHECKLIST | ● Works | Workflow and Stage columns are hidden on this tab |
-| F-1.4: Search | Search box | Matches title, `TSK-` code, assignee name, assignees, observers, workflow and project | ● Works | The creator's name is not searched. The workflow filter is ignored on this tab (G5-M-05) |
-| F-1.5: Admin role-targeted tasks | Hand-off | Admin tasks aimed at a clinic role should arrive here under ASSIGNED BY | ○ Not built | Admin-scope tasks are always hidden from `/tasks` (G5-M-02). Decision needed: D-105 |
+| F-1.1: Unified All Tasks & Templates tabs | Tabs | Replaces *My Tasks* and *Tasks by me* with **All Tasks (N)** and **Templates (N)** | ● Works | |
+| F-1.2: `own` permission scoping | Rule | When `isOwnTaskScopeOnly` is active, filters non-Admin tasks to those assigned to the signed-in user | ◐ Simulated | Uses local name match when no backend session exists (G5-E-16) |
+| F-1.3: Category filter | Dropdown | **All Categories** plus each category; `"General Tasks"` replaces `"Task Workflow"` | ● Works | |
+| F-1.4: Table columns | Table | TASK ID, CATEGORY, STAGE, TASK NAME, RESPONSIBLE (individual user name), ASSIGNED BY, OBSERVERS, DEADLINE, CHECKLIST | ● Works | Multi-assignee tasks expand into individual Task IDs per person |
+| F-1.5: Search | Search box | Matches title, `TSK-` code, responsible, assigned by, observers, and category | ● Works | |
 | F-1.6: Empty state | State | "No tasks found matching your filters." | ● Works | |
 | F-1.7: Loading and error states | State | None exist | ○ Not built | Tasks are stored in the browser, so nothing loads or fails |
 
@@ -268,6 +267,7 @@ Full journey: see Journeys page.
 
 | Date | Change |
 | :--- | :--- |
+| 2026-12-04 | Replaced separate *My Tasks* / *Tasks by me* tabs with unified **All Tasks** and **Templates** tabs, added **All Categories** filter (`"General Tasks"`), `own` permission scoping (`isOwnTaskScopeOnly`), and updated table columns (`TASK ID`, `CATEGORY`, `STAGE`, `TASK NAME`, `RESPONSIBLE`, `ASSIGNED BY`, `OBSERVERS`, `DEADLINE`, `CHECKLIST`). |
 | 2026-11-27 | Noted `tasksStore.ts` emitting `task.created`/`task.updated` events and the Automation `Create Task` parameter node (no `ruleEngine.ts` runner yet). |
 | 2026-11-14 | Rewritten to describe the prototype as built. Added status marks, roles, metrics, journeys and decisions. |
 | 2026-11-12 | First version. |

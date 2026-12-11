@@ -46,6 +46,8 @@ last_updated: "2026-11-14"
 | Client (Settings, Custom Fields) | Field Mapping tab | The mapping form can prefill from the field registry shown in Sections / Fields. It only copies a label and key. No field is created or linked. | [View Custom Fields](/client/settings/custom-fields) |
 | Client (Settings, Numbers) | Add Number | The number table is on the Telephony sub-tab and is described on the Numbers page. Every **Add Number** option only shows a success toast (G10-E-34). | [View Organization Settings](/client/settings/organization) |
 | Admin | Telephony numbers and providers | Admin-managed numbers and carriers are separate from this tab. How they relate is open. Decision needed: D-61. | [View Admin AI Voices & Models](/admin/ai-voices-models) |
+| Admin (Plans) | Per-integration & telephony gating | Individual integrations across Telephony, EHR, CRM, Mailbox, SMS, and Marketing are gated by the active plan (`Plivo`, `Add number`, and `Buy number` are Default-included). Clicking a locked integration opens `UpgradeFeatureDrawer` instead of the Config Drawer. | [View Admin Plans & Credits](/admin/plans) |
+| Admin (Feature Upgrades CMS) | Integration "How it works" & Upgrade content | Unlocked integration Config Drawers (and `Add Number` / `Buy Number` drawers) show **"How \<Integration\> Works"** in the header when an Active CMS page is mapped 1-to-1 to that integration; clicking opens the unified Feature Detail Drawer without duplicate triggers. | [View Feature Upgrades CMS](/admin/how-it-works) |
 
 ## 1. Module Summary
 

@@ -6,7 +6,7 @@ route: "/patient/tasks and /patient/tasks/:taskId"
 status: "In Review"
 build_status: "Partly simulated"
 created_date: "2026-11-12"
-last_updated: "2026-11-27"
+last_updated: "2026-12-04"
 ---
 
 | Product | COMPANION |
@@ -15,16 +15,16 @@ last_updated: "2026-11-27"
 | Status | In Review |
 | Build status | Partly simulated |
 | Created | 2026-11-12 |
-| Last updated | 2026-11-27 |
+| Last updated | 2026-12-04 |
 
 ## At a glance
 
 | | |
 | :--- | :--- |
-| **What it is** | A patient task list with Action Needed and Done counts, and a detail screen where the patient checks off numbered deliverables with images, video, files, links and instruction blocks. |
+| **What it is** | A patient task list with Action Needed and Done counts, and a detail screen where the patient checks off numbered deliverables with descriptions, HTML blocks, images, video, files, links, and shared Resources Library items. |
 | **Who uses it** | Patient. The clinic's Care Coordinator creates the tasks. |
 | **Where you start it** | **Tasks** in the portal drawer, the recent tasks card on Today, a **Task Assigned** chat message, or a direct link. |
-| **Where the result goes** | The same task record the clinic reads in Tasks by me. A completion raises a notice in the shared bell. |
+| **Where the result goes** | The same task record the clinic reads on `/tasks` (All Tasks). A completion raises a notice in the shared bell. |
 | **How real is it** | 0 features work, 4 are partly simulated, 0 are not built. See the legend below. |
 
 **Build-status legend used on every row of this PRD**
@@ -39,7 +39,7 @@ last_updated: "2026-11-27"
 
 | Related product | Feature / change | How it shows up in this product | Link |
 | :--- | :--- | :--- | :--- |
-| Client (Tasks by me) | Assignment and live completion | A task made for **Contacts** shows in each chosen patient's list. Several contacts can be picked, and a Category with nobody ticked assigns every contact in it. The patient's check-offs and the auto-completion are written to the same browser store the clinic reads. The clinic picks patients from a static catalog. | [View Tasks by me](/client/tasks/tasks-by-me) |
+| Client (Task Composer) | Multi-contact assignment & per-contact Task IDs | When staff multi-select **Contacts** in the New Task popup or Advance Settings drawer, `tasksStore` creates an individual task and unique **Task ID** per contact. Check-offs, auto-completion, and rich checklist resources (`Description`, `HTML`, `Video`, `Image`, `File`, `URL`, `Resources Library`) sync live through the shared browser store. | [View Task Composer](/client/tasks/tasks-by-me) |
 | Companion (Chat) | Task Assigned message | **Share** then **Client Portal** posts a plain text message "Task Assigned" with title, stage, deadline and a link. It is text, not a card. | [View Companion Chat](/companion/chat/chat) |
 | Companion (Today) | Recent tasks | Today shows the three most recent tasks with the same visibility rules. | [View Today](/companion/today) |
 | Admin | Corporate task firewall | Admin tasks are left out of the list and a direct link shows **Task Not Available**. Sharing an Admin task to the Client Portal can still put it in a chat. | [View Admin Tasks](/admin/tasks) |
@@ -53,7 +53,7 @@ Sarah Johnson opens **Tasks** in her portal the evening before her cataract surg
 
 ### What is real and what is not
 
-- **Real in the prototype:** the list with counts, tabs and search, the clean titles, the detail screen with Mark as done and Undo, the rich resource cards, the live sync with the clinic (one shared browser store) and the lock screen.
+- **Real in the prototype:** the list with counts, tabs and search, the clean titles, per-contact Task IDs from multi-select Contacts, the detail screen with Mark as done and Undo, rich checklist cards (`Description`, `HTML`, `Video`, `Image`, `File`, `URL`, `Resources Library`), deadline display, live sync with the clinic (one shared browser store), and the lock screen.
 - **Simulated:** which tasks a patient sees (a name-contains match, and portal tasks with no named patient show for everyone), the notice to the clinic (a shared bell with no recipient), and link and file addresses that are not checked.
 - **Not built:** a real per-patient identity check, a Task Assigned card in chat, tasks created from refills or automation, and a loading or error state.
 
@@ -79,7 +79,7 @@ Sarah opens **Tasks** and sees two counts, **Action Needed** and **Done**. Three
 | F-1.3: Title cleaning | Rule | Drops a leading `[tag]` and a `TSK-123:` prefix | ● Works | |
 | F-1.4: Row card | Row | Ring, star, due date and status pill. Tapping opens `/patient/tasks/:taskId` | ● Works | |
 | F-1.5: Empty states | State | "All Caught Up!" or "No matching tasks found" | ● Works | |
-| F-1.6: Which tasks a patient sees | Rule | Never Admin tasks. Portal-scope or client-contact tasks assigned by id, by a name that contains the patient's name, in the assignee lists, or portal tasks with no named person | ◐ Simulated | A short name such as "Ann" matches "Joanna". Portal tasks with no named patient show for everyone (G12-E-36). Decision needed: D-106 |
+| F-1.6: Which tasks a patient sees | Rule | Never Admin tasks (unless explicitly targeted/shared to Client Portal). Matches portal-scope or contact-assigned tasks by active client ID or name, plus live `feature_nurture` portal tasks | ◐ Simulated | Multi-select Contacts in Client create one individual task & Task ID per patient. Portal tasks with no named patient show for everyone (G12-E-36). Decision needed: D-106 |
 | F-1.7: Recent tasks on Today | Card | The three most recent tasks with progress | ● Works | Same rules as this list |
 | F-1.8: Loading and error states | State | None exist | ○ Not built | Tasks are stored in the browser |
 
@@ -260,6 +260,7 @@ Full journey: see Journeys page.
 
 | Date | Change |
 | :--- | :--- |
+| 2026-12-04 | Documented per-contact Task ID creation from multi-select Contacts in Client, live sync of rich checklist resources (`Description`, `HTML`, `Video`, `Image`, `File`, `URL`, `Resources Library`), and updated cross-product links to the unified `/tasks` & Composer PRDs. |
 | 2026-11-27 | Clarified that Automation Flow Builder offers a `Create Task` node (supporting Contacts / `Inherit Assignee Type: Contact`) and `tasksStore.ts` emits `task.created`/`task.updated`, while `ruleEngine.ts` does not execute `create_task` at runtime yet. |
 | 2026-11-14 | Updated to the task UI changed on 2026-11-13 and 2026-11-14 (the contact picker now takes several contacts or a whole category). |
 | 2026-11-14 | Rewritten to describe the prototype as built. Added status marks, roles, metrics, journeys and decisions. |

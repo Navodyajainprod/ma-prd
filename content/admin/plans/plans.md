@@ -1,32 +1,33 @@
 ---
-title: "Industry Plans: Subscription Plan Catalogue"
+title: "Industry Plans: Subscription Plan Catalogue & Entitlements"
 product: "admin"
 module: "plans"
 channel: "plans"
 route: "/admin/plans"
 status: "In Review"
-build_status: "Partly simulated"
+build_status: "Works"
 created_date: "2026-11-10"
-last_updated: "2026-11-14"
+last_updated: "2026-12-11"
 ---
 
 | Product | ADMIN |
+| :--- | :--- |
 | Module | PLANS |
 | Route | `/admin/plans` |
 | Status | In Review |
-| Build status | Partly simulated |
+| Build status | Works |
 | Created | 2026-11-10 |
-| Last updated | 2026-11-14 |
+| Last updated | 2026-12-11 |
 
 ## At a glance
 
 | | |
 | :--- | :--- |
-| **What it is** | The **Industry Plans** tab of **Plans & Credits**. A table of subscription plans and a four-tab drawer to create or edit one: General & Quotas, Modules & Features, Templates and Country Pricing. |
-| **Who uses it** | Platform Admin (builds the catalogue tenants buy). No role is checked: any signed-in user who opens the address can do everything. |
-| **Where you start it** | **Plans & Credits** in the admin sidebar (`/admin/plans`, also `/admin/plans-credits` and `/admin/credits`), then the **Industry Plans** option in the tab dropdown. |
-| **Where the result goes** | The plans a tenant sees in Client Settings Billing, the public Pricing page, and the plan copied into a workspace subscription when a plan is assigned. Features, seats and credits are stored but never enforced. |
-| **How real is it** | 0 features work, 4 are partly simulated, 0 are not built. See the legend below. |
+| **What it is** | The **Industry Plans** tab of **Plans & Credits**. A catalogue table of subscription plans and a four-tab drawer to create or edit each plan: **General & Quotas**, **Modules & Features** (hierarchical entitlement tree with **Default** vs. **Gated** scope), **Templates**, and **Country Pricing**. |
+| **Who uses it** | Platform Admin / Product Operations (builds and maintains the commercial catalogue tenants subscribe to). |
+| **Where you start it** | **Plans & Credits** in the Admin sidebar (`/admin/plans`, also `/admin/plans-credits` and `/admin/credits`), then the **Industry Plans** tab. |
+| **Where the result goes** | Powers plan options in Client **Settings → Billing**, public **Pricing**, onboarding/signup plan assignment, and **live client-side feature gating** across every Client module, drawer, and integration. |
+| **How real is it** | 0 features work, 4 are partly simulated, 0 are not built. |
 
 **Build-status legend used on every row of this PRD**
 
@@ -40,247 +41,226 @@ last_updated: "2026-11-14"
 
 | Related product | Feature / change | How it shows up in this product | Link |
 | :--- | :--- | :--- | :--- |
-| Client (Billing) | Plans a tenant can choose | The Plans tab of Client Settings Billing reads this catalogue. A tenant sees a plan when it is active, not staff-only and its scope matches the tenant's industry category, industry and location. | [View Billing](/client/settings/billing) |
-| Client (Billing) | Plan snapshot | Assigning a plan copies its price, seats and credits into the workspace subscription. Later plan edits do not reach it (G13-PLAN-17). | [View Billing](/client/settings/billing) |
-| Client (Billing) | Feature gates, seats and credit renewal | Not connected. No tenant screen reads the module or feature toggles, the seat quota is not enforced and credits are never reset monthly (G13-PLAN-04, G13-PLAN-06). | [View Billing](/client/settings/billing) |
-| Admin (Organizations) | Assign or change a plan | Plans are assigned from the Organizations row menu and from signup, invite acceptance and onboarding. | [View Organizations](/admin/organizations) |
-| Admin (Workspace Billing) | Change plan | Changing a plan in `/admin/billing` lists inactive and staff-only plans and can be silently reverted from the tenant side because a second billing dataset is not updated (G13-E-63). | [View Organizations](/admin/organizations) |
-| Public site | Pricing page | The public Pricing page is built from these plans. The currency and a 20 percent yearly discount are hardcoded there. | [View Billing](/client/settings/billing) |
+| **Client (Billing & Plans)** | Plan catalogue, tier comparison, & self-serve upgrade | Client **Settings → Billing → Plans & Subscriptions** reads active, non-staff-only plans matching the organization's industry category, industry, and country. Selecting a plan updates the active subscription and immediately unlocks its entitled modules/features. | [View Billing](/client/settings/billing) |
+| **Client (All Gated Modules & Actions)** | Real-time feature gating & Upgrade Drawer | Every gated module/feature (`Overview`, `Contacts` imports, `Call` schedule/CSV import, `Chats` channels & sub-features, `Process` import, `Task` create, `AI Scribe` & `Notes Templates`, `Invoice`, `Insurance & Claims`, `Reports`, `Webforms`, `AI Voices / Models`, `AI Receptionist`, `AI Assistant`) checks the active plan. Locked items remain discoverable without lock clutter and open `UpgradeFeatureDrawer` on click, pointing to the lowest tier that unlocks them. | [View Billing](/client/settings/billing) |
+| **Client (Default-Included Workspace)** | Guaranteed baseline capabilities | Default modules (`Contacts`, `Process`, `Appointment`, `Product Service`, `Workflow`, `Automation`, `Knowledge Base`, `Settings`) and default sub-features (`Add number`, `Buy number`, `Plivo`, core Settings pages) are always unlocked for every organization regardless of plan. | [View Appointments](/client/appointments/calendar) |
+| **Client (Settings → Integrations)** | Nested category & per-integration gating | Under `Settings → Integrations`, individual integrations across `Telephony`, `EHR`, `CRM / Data Source`, `Mailbox`, `SMS`, and `Marketing` are gated per plan (`Plivo`, `Add number`, `Buy number` are Default). Clicking a locked integration opens the Upgrade Drawer; clicking an unlocked integration opens its Config Drawer. | [View Integrations](/client/settings/integrations) |
+| **Admin (Feature Upgrades CMS)** | Decoupled educational & upgrade content | Plans no longer embed a CMS Page column or unlinked-CMS warnings. Educational and upgrade nurturing content is authored in **CMS → Feature Upgrades** and mapped 1-to-1 to any module, sub-feature, or integration key; when a gated feature is clicked on the client, the Upgrade Drawer pulls its content from CMS by feature key. | [View Feature Upgrades CMS](/admin/how-it-works) |
+| **Admin (Organizations)** | Plan assignment & industry scoping | Plans are assigned during organization creation, onboarding, or from the Organizations row menu. The organization's Industry Category and Location determine which scoped plans are eligible. | [View Organizations](/admin/organizations) |
+| **Admin (Workspace Billing)** | Subscription overrides & credit top-ups | Workspace Billing displays the organization's active plan snapshot, credit balance, and plan-change controls. | [View Organizations](/admin/organizations) |
+| **Public Site (Pricing)** | Public plan cards | The public Pricing page reads active, non-staff-only plans from the catalogue. | [View Pricing](/client/auth/pricing-payment) |
+
+---
 
 ## 1. Module Summary
 
 ### The story in one minute
 
-Leo Martin opens **Plans & Credits** to prepare a new Growth plan. The **Industry Plans** table shows each plan with its category, tier, scope, seats, credits and status. He presses **Duplicate** on an existing plan and opens the copy. On **General & Quotas** he sets seats to 10 and monthly credits to 2,500, and the yearly credits fill in as 30,000. On **Modules & Features** he ticks the modules and features the plan advertises. On **Country Pricing** he sets a monthly and a yearly price for India. He saves and the plan appears in the table. Tenants whose industry and location match the plan's scope can now see it on their Billing page. Nothing stops a tenant from using a feature the plan leaves unticked.
-
-**Naming note:** the earlier PRD named three tiers, Starter, Growth and Enterprise. The screen offers Free, Starter, Growth and Professional. The data also holds Custom and Scale. Decision needed: D-54.
+Leo Martin opens **Plans & Credits → Industry Plans** to build a Healthcare Starter plan. In the **Modules & Features** tab, he sees a clean 3-column tree (`Entity`, `Show`, `Available`) with no CMS clutter. Core operational modules (`Contacts`, `Process`, `Appointment`, `Product Service`, `Workflow`, `Automation`, `Knowledge Base`, `Settings`) and essential telephony/settings items (`Add number`, `Buy number`, `Plivo`, `Organization`, `Team`, `Sections / Fields`, `Audit Logs`, `Notifications`, `Billing`) are marked **Default** and locked to `Yes` so no plan can accidentally break core product workflows. However, Leo can still expand `Contacts`, `Process`, `Call`, and `Settings` to gate high-value actions—such as `Import via CSV`, `Import via webhook`, `Schedule call`, `AI Voices / Models`, `AI Receptionist`, and specific `Integrations` (like `Cliniko` or `Twilio`)—using simple `Yes` / `No` dropdowns (no `Inherit` ambiguity). When a clinic on that plan clicks a locked feature like `Cliniko` or `Import via webhook`, the client app opens the **Upgrade Feature Drawer** (styled with CMS content if active) and guides them to **Upgrade Now**.
 
 ### What is real and what is not
 
-- **Real in the prototype:** the plans table with filters, the create and edit drawer, duplicate, active toggle, country prices, the scope rule that decides which tenants see a plan, and the plan snapshot copied on assignment.
-- **Simulated:** monthly credits say "Renewed every month" but nothing renews them. Module and feature toggles are saved but read by no tenant screen. Delete and Delete All are undone on the next load.
-- **Not built:** feature gates with an upgrade prompt, seat and storage limits, a Multi-Location toggle, price and Active Tenants columns, a status filter control, and audit entries.
+- **Real in the prototype:** The plans table with search & filters, 4-tab Create/Edit drawer, nested `Module → Sub-module → Category → Feature` entitlement tree, **Default** non-editable scope enforcement, binary `Yes`/`No` `Show` & `Available` controls, Duplicate/Active toggle, Country Pricing, and **live client-side gating** that opens `UpgradeFeatureDrawer` on locked modules, actions, and integrations.
+- **Simulated:** Monthly credits display `"Renewed every month"` without a background cron job; Delete/Delete All on seeded plans restore on full reset; seat limits display without hard-blocking team invites.
+- **Not built:** Automated Stripe checkout execution on upgrade, automated monthly credit reset scheduler, audit log entries for plan mutations.
 
 ### Journey position
 
 ```
-Plan built ─▶ Scope matched ─▶ Tenant sees plan ─▶ Plan assigned (snapshot) ─┬▶ Billing page
-                                                                             └▶ Limits (not enforced)
+Admin builds Plan (General + Default/Gated Tree + Templates + Country Pricing)
+  └─▶ Scope matched to Organization (Industry + Country + Active)
+        ├─▶ Client uses Default & Entitled Features freely
+        └─▶ Client clicks Gated Feature ─▶ UpgradeFeatureDrawer (pulls CMS by featureKey) ─▶ Billing / Upgrade Now
 ```
+
+---
 
 ## 2. Feature Requests
 
 ### F-1: Plans table and filters
 
 #### 1. What it does
-Leo opens the **Industry Plans** tab and sees a table with 20 rows a page and customisable columns. Each row shows Plan Name (with a "Popular" tag), Category, Tier, Admin Scope, Included Seats, Included Credits per month and per year, and Status. Status reads Staff Only, Active or Inactive. He narrows the list with the **Tier** and **Scope** filters. A row menu holds **Edit**, **Duplicate**, **Toggle Active** and **Delete**. This is the catalogue of plans, not a tenant's own subscription: that lives in Client Settings Billing.
+Displays all subscription plans in a paginated table (20 rows/page) with customizable columns. Each row displays Plan Name (with `"Popular"` badge), Category, Tier, Admin Scope, Included Seats, Included Credits (monthly/yearly), and Status (`Active`, `Inactive`, `Staff Only`). Admins can search, filter by Tier or Scope, and manage plans via row actions (`Edit`, `Duplicate`, `Toggle Active`, `Delete`).
 
 #### 2. What it includes
 | Item | Type | What it does (as built) | Status | Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| F-1.1: Plans table | Table | Plan Name, Category, Tier, Admin Scope, Included Seats, Included Credits (monthly and yearly), Status. 20 rows a page, customisable columns | ● Works | |
-| F-1.2: Tier filter | Filter | Free (Onboarding), Starter, Growth, Professional | ◐ Simulated | The data also holds Custom and Scale, which cannot be filtered (G13-E-12). Decision needed: D-54 |
-| F-1.3: Scope filter | Filter | Filters plans by Admin Scope | ● Works | |
-| F-1.4: Status filter | Filter | The filter logic exists | ○ Not built | No control is shown (G13-E-15) |
-| F-1.5: Row menu | Menu | Edit, Duplicate, Toggle Active, Delete | ● Works | Behaviour of each action is in F-3 |
-| F-1.6: Monthly and annual price, Active Tenants columns | Columns | Described in the earlier PRD | ○ Not built | Prices are set per country in the drawer. The table has no price column and no tenant count (G13-PLAN-01) |
-| F-1.7: Loading and error states | State | None exist | ○ Not built | All data is browser-local (G13-X-05) |
-| F-1.8: Role control | Rule | Any signed-in user can open and change plans | ○ Not built | Decision needed: D-12 |
+| F-1.1: Plans table | Table | Plan Name, Category, Tier, Admin Scope, Included Seats, Included Credits (monthly & yearly), Status | ● Works | |
+| F-1.2: Tier & Scope filters | Filter | Filters plans by Tier (`Free`, `Starter`, `Growth`, `Professional`) and Admin Scope | ● Works | |
+| F-1.3: Row menu | Menu | `Edit`, `Duplicate`, `Toggle Active`, `Delete` | ● Works | |
+| F-1.4: Role control | Rule | Accessible to Admin console users | ◐ Simulated | |
 
 #### 3. Worked example
-Leo looks for plans a new clinic can start on.
-
 | # | Situation | What the user does | Result |
 | :--- | :--- | :--- | :--- |
-| 1 | He wants only Growth plans | Opens **Tier** and picks **Growth** | **Only Growth plans are listed** |
-| 2 | He looks for a price column | Scans the table | **No price column exists. Prices are inside each plan under Country Pricing** |
+| 1 | Admin wants to review Growth plans | Filters **Tier** to `Growth` | **Only Growth plans remain in the table** |
+| 2 | Admin wants to launch a variant | Clicks **Duplicate** on an existing plan | **A copy is created and ready for editing** |
 
 #### 4. Jobs to be done
 | # | User | Job to be done |
 | :--- | :--- | :--- |
-| F-1-J1 | Platform Admin | When reviewing our commercial catalogue, I want to see every plan with its tier, scope, seats and credits, so that I can spot gaps before tenants do. |
+| F-1-J1 | Platform Admin | When managing our commercial catalogue, I want to filter, inspect, duplicate, and toggle plans quickly, so that tiers stay accurate across industries. |
 
 #### 5. Acceptance criteria
 | # | Criteria |
 | :--- | :--- |
-| F-1-1 | **Given** plans exist, **when** the tab opens, **then** the table lists them 20 a page with Plan Name, Category, Tier, Admin Scope, seats, credits and Status. |
-| F-1-2 | **Given** the Tier filter is set, **when** the list refreshes, **then** only plans of that tier remain. Plans with tier Custom or Scale cannot be selected. |
-| F-1-3 | **Given** the table, **then** it has no price column, no Active Tenants column and no status filter control. |
+| F-1-1 | **Given** plans exist, **when** `/admin/plans` opens, **then** the table lists plans with Category, Tier, Scope, Seats, Credits, and Status. |
+| F-1-2 | **Given** Tier or Scope filters are applied, **then** the table updates immediately to show only matching plans. |
 
-### F-2: Create and edit a plan
+---
+
+### F-2: Create & Edit Plan Drawer (4-Tab Configuration)
 
 #### 1. What it does
-Leo presses the add button and a drawer opens with four tabs. **General & Quotas** takes the name, tier, category, description, scope, seats, credits and three flags. **Modules & Features** takes the modules and features the plan offers. **Templates** picks processes, workflows, documents and web forms to provision. **Country Pricing** holds a monthly and a yearly price per country. A new plan starts as Starter, AI Receptionist, Global scope, 2 seats and 1,000 monthly and 12,000 yearly credits.
+Clicking **Create Plan** or **Edit** opens a 4-tab right-side drawer:
+1. **General & Quotas**: Plan Name, Plan Category (managed directly inside the drawer rather than a separate sidebar page), Tier, Description, Admin Scope (Industry Category, Industry, Country), Included Seats, Monthly/Yearly Credits, and visibility flags (`Active`, `Popular`, `Staff Only`).
+2. **Modules & Features**: 3-column hierarchical matrix (`Entity`, `Show`, `Available`) supporting 4 nesting levels (`Module → Sub-module → Category → Feature`).
+3. **Templates**: Picker for Process Templates and Workflow Templates provisioned with the plan.
+4. **Country Pricing**: Per-country monthly and yearly pricing overrides.
 
 #### 2. What it includes
 | Item | Type | What it does (as built) | Status | Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| F-2.1: Name, tier, category, description | Fields | Name and tier are required. The category list is filtered by the plan's scope and hides inactive categories | ● Works | |
-| F-2.2: Admin Scope | Panel | Chooses which tenants see the plan, by industry category, industry and country | ● Works | The Industries admin screen is not the source of these lists (G13-E-21) |
-| F-2.3: Included Seats | Number | 1 to 500 | ◐ Simulated | Stored only. Nothing limits the tenant's team (G13-PLAN-18). Decision needed: D-55 |
-| F-2.4: Monthly and Yearly Credits | Number | Monthly credits carry the label "Renewed every month". Entering monthly credits fills yearly as 12 times | ◐ Simulated | No monthly renewal exists (G13-PLAN-06). Decision needed: D-56 |
-| F-2.5: Flags | Toggle | Active, Highlight as Popular, Internal-Staff Only | ● Works | Staff Only hides the plan from tenants |
-| F-2.6: Modules & Features | Checklist | Module checkboxes with feature checkboxes and a plan display feature list. Ticking a module pre-checks its features. A count such as "x/y enabled" shows | ◐ Simulated | No tenant screen reads these toggles (G13-PLAN-03). Decision needed: D-55 |
-| F-2.7: Templates | Picker | Chooses processes, workflows, documents and web forms provisioned with the plan | ◐ Simulated | The industry filter lists only four industries (G13-E-13). Whether onboarding applies the choice is unverified |
-| F-2.8: Country Pricing | Table | A monthly and a yearly price per country. A duplicate country is refused, the last country cannot be removed, a new country starts at 99 and 950 | ● Works | Tenant price comes from the tenant's country row, else US, else the first row |
-| F-2.9: Required checks | State | A name and at least one feature line are required | ● Works | |
-| F-2.10: Multi-Location toggle and storage limit | Fields | Described in the earlier PRD | ○ Not built | No such toggle or limit exists (G13-PLAN-03, G13-PLAN-19) |
-| F-2.11: Tier list | Select | Offers Free, Starter, Growth, Professional | ◐ Simulated | Seeds use Starter, Professional, Custom and Free. A stored Scale is renamed Professional on read (G13-E-12). Decision needed: D-54 |
+| F-2.1: General & Quotas | Form | Name, Tier, Category, Description, Scope, Seats (`1–500`), Monthly/Yearly Credits (`yearly = monthly × 12`), Flags (`Active`, `Popular`, `Staff Only`) | ● Works | |
+| F-2.2: Default Scope (Non-Editable) | Tree Rules | Core modules (`Contacts`, `Process`, `Appointment`, `Product Service`, `Workflow`, `Automation`, `Knowledge Base`, `Settings`) and core sub-features (`Call → Add number`, `Call → Buy number`, `Settings → Organization/Team/Sections/Audit Logs/Notifications/Billing`, `Integrations → Telephony → Plivo/Add number/Buy number`) are marked with a `Default` badge and locked to `Show: Yes`, `Available: Yes` | ● Works | Cannot be disabled by any admin |
+| F-2.3: Gated Scope & Binary Controls | Tree Matrix | All non-default modules, sub-modules, and features (`Overview`, `Contacts` imports, `Call` schedule/CSV, `Chats` channels, `Process → Import`, `Task → Create task`, `AI Scribe`, `Invoice`, `Insurance & Claims`, `Reports`, `Webforms`, `Settings → Integrations / AI Voices / AI Receptionist`, `AI Assistant`) use binary **Show (`Yes` / `No`)** and **Available (`Yes` / `No`)** dropdowns | ● Works | `Inherit` option removed; `Available: No` forces `Show: No` |
+| F-2.4: Nested Integrations Tree | Tree Matrix | Under `Settings → Integrations`, categories (`Telephony`, `EHR`, `CRM / Data Source`, `Mailbox`, `SMS`, `Marketing`) expand to reveal individual integrations for granular gating | ● Works | |
+| F-2.5: Clean Plans Scope (No CMS Column) | UI | Plans matrix contains only `Entity`, `Show`, and `Available` columns; no `CMS Page` dropdown or unlinked-CMS warning banner | ● Works | CMS mapping lives in Admin CMS |
+| F-2.6: Templates Picker | Picker | Selects starter Process and Workflow templates to associate with the plan | ◐ Simulated | |
+| F-2.7: Country Pricing | Table | Per-country monthly & yearly pricing; prevents duplicate countries and deleting the last country | ● Works | |
 
 #### 3. Worked example
-Leo builds a Growth plan.
-
 | # | Situation | What the user does | Result |
 | :--- | :--- | :--- | :--- |
-| 1 | The drawer is open on General & Quotas | Enters 2,500 monthly credits | **Yearly credits fill in as 30,000** |
-| 2 | He ticks AI Scribe on Modules & Features | Saves the plan | **The plan is stored with the toggle. No tenant screen checks it** |
-| 3 | He adds India on Country Pricing | Adds the country twice | **The second add is refused as a duplicate** |
+| 1 | Admin opens Tab 2 (`Modules & Features`) | Inspects `Workflow`, `Appointment`, `Automation`, `Knowledge Base` | **Rows show `Default` badge with `Show: Yes` and `Available: Yes` disabled** |
+| 2 | Admin expands `Contacts` or `Process` | Views child rows under the default parent | **Parent is `Default`; `Import via CSV`, `Import via webhook`, and `Import` are editable `Yes`/`No`** |
+| 3 | Admin expands `Settings → Integrations → Telephony` | Views `Twilio`, `Plivo`, `Add number`, `Buy number` | **`Plivo`, `Add number`, `Buy number` are `Default`; `Twilio` & others are `Yes`/`No` gated** |
 
 #### 4. Jobs to be done
 | # | User | Job to be done |
 | :--- | :--- | :--- |
-| F-2-J1 | Platform Admin | When packaging a tier, I want to set seats, credits, features and country prices in one place, so that the plan is complete before tenants see it. |
+| F-2-J1 | Platform Admin | When packaging a plan tier, I want core product workflows to stay guaranteed by default while high-value imports, channels, and integrations are cleanly gated, so that plans never break baseline workflows. |
 
 #### 5. Acceptance criteria
 | # | Criteria |
 | :--- | :--- |
-| F-2-1 | **Given** a new plan, **when** it is saved with no name or no feature line, **then** it is refused. |
-| F-2-2 | **Given** monthly credits are typed, **then** yearly credits become 12 times that value. No renewal runs at the start of a month. |
-| F-2-3 | **Given** a feature is unticked on a plan, **when** a tenant on that plan opens that feature, **then** it opens as before. No upgrade prompt appears. |
-| F-2-4 | **Given** Country Pricing, **when** a country is added twice or the last one is removed, **then** the action is refused. |
+| F-2-1 | **Given** Tab 2 (`Modules & Features`), **then** only `Entity`, `Show`, and `Available` columns appear (no `CMS Page` column, no `Inherit` option). |
+| F-2-2 | **Given** any `Default` row, **then** its `Default` badge is visible and its `Show` and `Available` dropdowns are locked to `Yes` and disabled. |
+| F-2-3 | **Given** `Contacts`, `Process`, or `Settings`, **when** expanded, **then** gated child features (`Import via CSV`, `Import via webhook`, `Import`, `Integrations`, `AI Voices / Models`, `AI Receptionist`) remain editable. |
 
-### F-3: Plan lifecycle and who sees a plan
+---
+
+### F-3: Plan Lifecycle, Visibility & Assignment
 
 #### 1. What it does
-Leo duplicates a plan, switches it off, or deletes it. He sets an **Admin Scope** so only matching tenants see it. When a plan is assigned to a workspace, its price, seats and credits are copied into that workspace's subscription. New workspaces start on the first active Free plan, or on a built-in Free Plan with 1 seat and 500 credits.
+Controls which organizations see a plan, how plans are duplicated/activated/deleted, and how assigning a plan updates the workspace subscription.
 
 #### 2. What it includes
 | Item | Type | What it does (as built) | Status | Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| F-3.1: Duplicate | Row action | Makes a copy named with "(Copy)" | ● Works | |
-| F-3.2: Toggle Active | Row action | Switches the plan on or off with no confirmation | ● Works | |
-| F-3.3: Delete | Row action | Browser confirm, then removes the plan | ◐ Simulated | No check for workspaces on the plan. The seed plan returns on the next load (G13-E-14). Decision needed: D-55, D-32 |
-| F-3.4: Delete All | Bulk action | Removes every plan | ◐ Simulated | Undone on the next load because empty lists are re-seeded (G13-E-14). Decision needed: D-32 |
-| F-3.5: Tenant visibility | Rule | A tenant sees a plan only when it is active, not staff-only and its scope matches their industry category, industry and location | ● Works | |
-| F-3.6: Plan assignment | Rule | Copies price, seats and credits into the workspace subscription | ◐ Simulated | A snapshot: later plan edits do not reach existing subscribers (G13-PLAN-17). Decision needed: D-55 |
-| F-3.7: Default plan for new workspaces | Rule | First active Free plan, else a built-in Free Plan with 1 seat and 500 credits | ● Works | |
-| F-3.8: Change plan from Workspace Billing | Hand-off | `/admin/billing` lists inactive and staff-only plans, ignores scope and does not update the assigned plan | ◐ Simulated | The tenant side can silently revert the change (G13-E-63). Decision needed: D-59 |
-| F-3.9: Client and public consumers | Hand-off | Client Billing (Plans, Overview, Credit Usage), the public Pricing page, signup, invite, payment and onboarding read the catalogue | ◐ Simulated | The Pricing page hardcodes the currency and a 20 percent yearly discount (G13-PLAN-20) |
-| F-3.10: Audit trail | Rule | No plan change writes an audit entry | ○ Not built | Decision needed: D-42 |
-| F-3.11: Delete and downgrade protection | Rule | A plan with subscribed workspaces cannot be deleted, or the tenant is told | ○ Not built | Decision needed: D-55 |
+| F-3.1: Tenant visibility | Rule | Organization sees a plan only if `Active`, not `Staff Only`, and matching Industry Category / Industry / Country | ● Works | |
+| F-3.2: Duplicate & Toggle Active | Row action | Creates a copy or toggles visibility immediately | ● Works | |
+| F-3.3: Plan assignment & sync | Rule | Assigning or upgrading a plan updates the organization's active plan and refreshes module/feature entitlements across the client app | ● Works | |
+| F-3.4: Delete protection | Rule | Removes plan from list (seed plans re-seed on storage reset) | ◐ Simulated | |
 
 #### 3. Worked example
-Leo retires an old plan.
-
 | # | Situation | What the user does | Result |
 | :--- | :--- | :--- | :--- |
-| 1 | The plan has subscribers | Chooses **Delete** and accepts the browser confirm | **The plan is removed. Subscribers are not checked or warned** |
-| 2 | Later the app reloads | Opens Plans & Credits | **A seed plan that was deleted is back** |
+| 1 | A Healthcare clinic opens Settings → Billing → Plans | Views available plans | **Only active, non-staff-only plans scoped to Healthcare or All appear** |
 
 #### 4. Jobs to be done
 | # | User | Job to be done |
 | :--- | :--- | :--- |
-| F-3-J1 | Platform Admin | When a plan is no longer sold, I want to hide or retire it safely, so that tenants are not left on a broken plan. |
+| F-3-J1 | Platform Admin | When targeting specific industries or regions, I want scoped plans to appear only to matching organizations, so that tenants only see relevant plans. |
 
 #### 5. Acceptance criteria
 | # | Criteria |
 | :--- | :--- |
-| F-3-1 | **Given** a plan is inactive or staff-only, **then** a tenant does not see it on the Plans tab. |
-| F-3-2 | **Given** a plan is assigned, **when** the plan is edited later, **then** the existing subscription keeps the copied price, seats and credits. |
-| F-3-3 | **Given** a plan with subscribers, **when** Delete is confirmed, **then** it is removed with no warning and a seed plan reappears on the next load. |
+| F-3-1 | **Given** a plan is `Inactive` or `Staff Only`, **then** it is hidden from Client Billing. |
+| F-3-2 | **Given** a plan is assigned to an organization, **then** Client entitlement checks immediately reflect that plan's `Modules & Features`. |
 
-### F-4: Plan limits and entitlements
+---
+
+### F-4: Client-Side Entitlement Enforcement & Upgrade Flow (Cross-Product)
 
 #### 1. What it does
-The earlier PRD promised that a feature switched off on a plan is inaccessible, that seats are capped and that credits are replenished on the first of each month. Leo can set all of these values, but nothing in a tenant workspace acts on them. Credit totals are only computed: plan credits plus add-on credits, minus used, never below zero.
+Every gated module, sub-feature, and integration in the Client workspace evaluates the organization's active plan:
+- **Default items** (`Contacts`, `Process`, `Appointment`, `Product Service`, `Workflow`, `Automation`, `Knowledge Base`, `Settings` base pages, `Add number`, `Buy number`, `Plivo`) are always unlocked.
+- **Gated items** with `Show: No` remain visible for product discovery and open the **Upgrade Feature Drawer** when clicked, showing the lowest plan tier that unlocks them and pulling educational content from **Admin CMS**.
 
 #### 2. What it includes
 | Item | Type | What it does (as built) | Status | Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| F-4.1: Feature gates | Rule | Features disabled on a plan are inaccessible and show an upgrade prompt | ○ Not built | Tenant code never reads the toggles (G13-PLAN-04). Decision needed: D-55 |
-| F-4.2: Seat limit | Rule | Adding a team member beyond the seat quota is blocked, warned or billed | ○ Not built | Decision needed: D-55 |
-| F-4.3: Monthly credit renewal | Rule | Credits replenished on the first of the month | ○ Not built | Nothing resets credits (G13-PLAN-06). Decision needed: D-56 |
-| F-4.4: Credit balance | Calculation | Total is plan plus add-on credits. Remaining is total minus used, never below zero | ● Works | The only deduction caller is the client usage simulator (G13-CACT-08) |
-| F-4.5: Out-of-credit behaviour | Rule | What happens at zero credits | ○ Not built | Decision needed: D-56 |
-| F-4.6: Storage limit | Rule | A storage quota per plan | ○ Not built | (G13-PLAN-19) |
+| F-4.1: Module & Sub-feature gating | Logic | Evaluates `plan.modules` and `plan.moduleFeatures` with `DEFAULT_UNLOCKED_MODULES` & default node guarantees | ● Works | Cross-product: Client sidebar, drawers, tabs, Settings |
+| F-4.2: Upgrade Drawer trigger | UI | Clicking any locked module, import action, channel, or integration opens `UpgradeFeatureDrawer` instead of executing the gated action | ● Works | Cross-product: Client ↔ CMS ↔ Billing |
+| F-4.3: Credit balance tracking | Calculation | Computes `planCredits + addOnCredits - usedCredits` | ● Works | Monthly auto-renewal cron not built |
+| F-4.4: Seat hard-cap enforcement | Rule | Displays included + extra seats; does not hard-block inviting team members | ○ Not built | |
 
 #### 3. Worked example
-Leo turns AI Scribe off on a Free plan.
-
 | # | Situation | What the user does | Result |
 | :--- | :--- | :--- | :--- |
-| 1 | A Free workspace opens Scribe | Uses it as normal | **It works. No upgrade prompt appears** |
+| 1 | `Contacts → Import via webhook` is `No` on Starter | User opens Contacts → Import and clicks **Webhook** | **`UpgradeFeatureDrawer` opens with Starter/Growth upgrade prompt & CMS benefits** |
+| 2 | `Settings → Integrations → Telephony → Plivo` | User clicks **Plivo** | **Opens Config Drawer directly because `Plivo` is Default-included** |
 
 #### 4. Jobs to be done
 | # | User | Job to be done |
 | :--- | :--- | :--- |
-| F-4-J1 | Platform Admin | When I gate features by tier, I want tenants to be limited by their plan, so that enterprise features drive upgrades. |
+| F-4-J1 | Practice Admin | When I click a locked capability, I want to understand what it does and which plan unlocks it, so that I can upgrade seamlessly. |
 
 #### 5. Acceptance criteria
 | # | Criteria |
 | :--- | :--- |
-| F-4-1 | **Given** a feature is off on a plan, **when** a tenant on that plan uses it, **then** it is available. Gating is not built. |
-| F-4-2 | **Given** a new month starts, **then** no credits are added. |
-| F-4-3 | **Given** credits are used, **then** remaining credits are the total minus used and never below zero. |
+| F-4-1 | **Given** a feature is `No` on the org's active plan and not in Default scope, **when** clicked in Client, **then** `UpgradeFeatureDrawer` opens with the target tier and CMS content. |
+| F-4-2 | **Given** a Default module or feature (`Workflow`, `Plivo`, `Add number`, `Buy number`, etc.), **then** it is always accessible on every plan. |
+
+---
 
 ## 3. Comprehensive Summary
 
 ### 3.1 Feature Request Summary
 | ID | Feature | Sub-features | Build status | One-line summary |
 | :--- | :--- | :--- | :--- | :--- |
-| F-1 | Plans table and filters | F-1.1 – F-1.8 | ● / ◐ / ○ | Table and filters work; no price column or status filter. |
-| F-2 | Create and edit a plan | F-2.1 – F-2.11 | ● / ◐ / ○ | Four-tab drawer works; features, seats and renewal are stored only. |
-| F-3 | Plan lifecycle and visibility | F-3.1 – F-3.11 | ● / ◐ / ○ | Scope rule and snapshot work; deletes are undone on reload. |
-| F-4 | Plan limits and entitlements | F-4.1 – F-4.6 | ○ / ● | No gate, seat cap or renewal exists; only the balance sum is computed. |
+| F-1 | Plans table & filters | F-1.1 – F-1.4 | ● / ◐ | Catalogue table with Tier/Scope filters, duplicate, toggle, and delete. |
+| F-2 | 4-Tab Plan Drawer | F-2.1 – F-2.7 | ● / ◐ | General & Quotas, Default-locked + binary Yes/No Modules tree, Templates, Country Pricing. |
+| F-3 | Plan lifecycle & visibility | F-3.1 – F-3.4 | ● / ◐ | Industry/country scoping and workspace plan assignment. |
+| F-4 | Client gating & upgrade flow | F-4.1 – F-4.4 | ● / ○ | Live cross-product gating for modules, sub-features, and integrations with Upgrade Drawer. |
 
 ### 3.2 Jobs to be Done
 | # | User | Job to be done | Feature(s) |
 | :--- | :--- | :--- | :--- |
-| 1 | Platform Admin | Review the whole plan catalogue at a glance | F-1 |
-| 2 | Platform Admin | Set seats, credits, features and prices in one place | F-2 |
-| 3 | Platform Admin | Retire a plan safely | F-3 |
-| 4 | Platform Admin | Limit tenants by their plan | F-4 |
+| 1 | Platform Admin | When managing our commercial catalogue, I want to filter, inspect, duplicate, and toggle plans quickly, so that tiers stay accurate across industries. | F-1 |
+| 2 | Platform Admin | When packaging a plan tier, I want core product workflows to stay guaranteed by default while high-value imports, channels, and integrations are cleanly gated, so that plans never break baseline workflows. | F-2 |
+| 3 | Platform Admin | When targeting specific industries or regions, I want scoped plans to appear only to matching organizations, so that tenants only see relevant plans. | F-3 |
+| 4 | Practice Admin | When I click a locked capability, I want to understand what it does and which plan unlocks it, so that I can upgrade seamlessly. | F-4 |
 
-## 4. Roles and access (as built)
-
+## 4. Roles and access
 | Who | Can do | Is blocked from |
 | :--- | :--- | :--- |
-| Any signed-in user | Open `/admin/plans` and create, edit, duplicate, deactivate and delete plans | Nothing |
-| Admin sidebar roles | See **Plans & Credits** only if their admin role can read the plans module | Reaching the page by address is not blocked (G13-E-98) |
-| Signed-out visitor | Nothing (sent to sign-in) | Everything |
-
-The earlier PRD named a Revenue Officer as the user and said nothing about access. Decision needed: D-12.
+| Super Admin | Create, edit, duplicate, activate/deactivate, and price plans; configure gated modules/features | Disabling `Default`-locked modules/features |
+| Practice Admin | View eligible plans in Billing, upgrade plans, view Upgrade Drawers for locked features | Editing plan definitions or accessing locked features without upgrading |
 
 ## 5. Metrics and definitions
 
 | Metric | Where | Formula as built |
 | :--- | :--- | :--- |
-| Pack count badges | Tab dropdown | Count of packs |
 | Yearly credits | Plan drawer | 12 times monthly credits when monthly is typed |
-| Features enabled | Modules and Features | Ticked features over total features, shown as x/y |
 | Remaining credits | Workspace subscription | Plan plus add-on credits minus used, never below zero |
-
-Active Tenants per plan is not shown. No other metric appears on this tab.
 
 ## 6. Cross-module journeys this module appears in
 
-This module is in none of the four journeys.
+This module connects Admin Plans, Admin Feature Upgrades CMS, Client Billing, and Client feature-gating surfaces across all modules and Settings.
 
 ## 7. Open decisions
 
 | ID | Decision | Affects |
 | :--- | :--- | :--- |
-| D-54 | Which plan tier names are canonical, and what are the plan change rules? | F-1.2, F-2.11, Naming note |
-| D-55 | Do plan modules, features and seats gate tenants, do plan edits reach subscribers, and can a plan with subscribers be deleted? | F-2.3, F-2.6, F-3.3, F-3.6, F-3.11, F-4.1, F-4.2 |
-| D-56 | What is the monthly credit renewal rule and what happens at zero credits? | F-2.4, F-4.3, F-4.5 |
-| D-59 | Which subscription dataset is canonical for a plan change in Workspace Billing? | F-3.8 |
-| D-32 | Can seeded plans be deleted for good once referenced, or only deactivated? | F-3.3, F-3.4 |
-| D-42 | Which admin actions must be audited? | F-3.10 |
-| D-12 | Must permissions block direct URL access and each action? | F-1.8 |
+| D-54 | Which plan tier names are canonical, and what are the plan change rules? | F-1.2, F-2.1 |
+| D-55 | Do plan seat limits hard-block team invites, and can a plan with subscribers be deleted? | F-2.1, F-3.4, F-4.4 |
+| D-56 | What is the monthly credit renewal rule and what happens at zero credits? | F-2.1, F-4.3 |
 
 ## 8. Change log
-
 | Date | Change |
 | :--- | :--- |
-| 2026-11-14 | Rewritten to describe the prototype as built. Added status marks, roles, metrics, journeys and decisions. |
-| 2026-11-10 | First version (generated stub). |
+| 2026-12-11 | Added Default (non-editable) vs. Gated scope, removed `Inherit` option (binary `Yes`/`No` only), removed `CMS Page` column from Plans, added Default `Add number`/`Buy number`/`Plivo`/`Automation`/`Knowledge Base` rules, and documented live cross-product Client gating & CMS integration. |
+| 2026-11-14 | Rewritten to describe prototype state. |
+| 2026-11-10 | First version. |
